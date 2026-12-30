@@ -57,6 +57,20 @@ sequenceDiagram
 - A code works once, for 15 minutes. One address gets at most one email a minute and five a day.
 - If send-jer is down, sending is tried three times, then the person is asked to try again later. In that case the reply is an error, not the usual one.
 
+## Limits
+
+These stop one person, or a script, from running up costs or guessing passwords.
+
+| What | Each person | Everyone together |
+| --- | --- | --- |
+| Questions to the AI | 20 at once, then 60 an hour | 500 at once, then 1,000 a day |
+| Preparing notes for the AI | 60 at once, then 120 an hour | |
+| New accounts | | 50 an hour |
+| Password reset emails | 1 a minute, 5 a day per address | 50 at once, then 100 a day |
+| Wrong passwords or codes | 10 an hour per account | |
+
+Saving a note is never refused. Over the limit, only preparing it for the AI waits. The numbers are in [rateLimits.ts](../convex/rateLimits.ts), except the per-address email limit ([passwordReset.ts](../convex/passwordReset.ts)) and the last row, which comes from Convex Auth.
+
 ## Data
 
 ```mermaid

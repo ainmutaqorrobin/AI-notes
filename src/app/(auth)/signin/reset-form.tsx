@@ -26,7 +26,7 @@ import {
 import { FormProblem } from "./form-problem";
 
 const FAILED =
-  "Something went wrong. Check your connection, wait a minute and try again.";
+  "Something went wrong, or there were too many tries. Check your connection, then try again in a few minutes.";
 
 interface ResetFormProps {
   /** What was typed in the sign-in form. */

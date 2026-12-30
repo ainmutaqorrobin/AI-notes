@@ -10,6 +10,7 @@ import {
   query,
   QueryCtx,
 } from "./_generated/server";
+import { rateLimiter } from "./rateLimits";
 
 const MAX_TITLE_LENGTH = 500;
 const MAX_BODY_LENGTH = 100_000;
@@ -234,7 +235,20 @@ export const startIndexing = internalMutation({
   args: attemptArgs,
   returns: v.null(),
   handler: async (ctx, args) => {
-    if (!(await getCurrentAttempt(ctx, args))) return null;
+    const note = await getCurrentAttempt(ctx, args);
+    if (!note) return null;
+
+    const { ok, retryAfter } = await rateLimiter.limit(ctx, "indexingPerUser", {
+      key: note.userId,
+    });
+    if (!ok) {
+      await ctx.scheduler.runAfter(
+        retryAfter,
+        internal.notes.startIndexing,
+        args
+      );
+      return null;
+    }
 
     await ctx.scheduler.runAfter(0, internal.notesActions.indexNote, args);
     // Convex runs an action at most once. If it dies without reporting back,

@@ -8,6 +8,7 @@ import { convexAuth } from "@convex-dev/auth/server";
 import { internal } from "./_generated/api";
 import { Id } from "./_generated/dataModel";
 import { sendEmail } from "./email";
+import { rateLimiter } from "./rateLimits";
 import { resetEmail } from "./resetEmail";
 
 const CODE_MINUTES = 15;
@@ -50,6 +51,8 @@ const PasswordSignIn = ConvexCredentials({
   ...options,
   authorize: async (params, ctx) => {
     if (params.flow === "reset") return await emailResetCode(params, ctx);
+    if (params.flow === "signUp")
+      await rateLimiter.limit(ctx, "signUps", { throws: true });
     try {
       return await options.authorize(
         params.flow === "reset-verification" ? pickResetParams(params) : params,
