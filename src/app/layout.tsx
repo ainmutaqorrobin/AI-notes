@@ -1,18 +1,14 @@
 import { Toaster } from "@/components/ui/sonner";
 import type { Metadata } from "next";
-import { Fraunces, Manrope } from "next/font/google";
+import { ThemeProvider } from "next-themes";
+import { Atkinson_Hyperlegible } from "next/font/google";
 import "./globals.css";
 import { ConvexClientProvider } from "./convex-client-provider";
 import { ConvexAuthNextjsServerProvider } from "@convex-dev/auth/nextjs/server";
 
-const manrope = Manrope({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-  display: "swap",
-});
-
-const fraunces = Fraunces({
-  variable: "--font-editorial",
+const atkinson = Atkinson_Hyperlegible({
+  variable: "--font-atkinson",
+  weight: ["400", "700"],
   subsets: ["latin"],
   display: "swap",
 });
@@ -23,7 +19,7 @@ export const metadata: Metadata = {
     default: "AI Notes",
   },
   description:
-    "A premium AI-assisted notes workspace for professionals, built with Convex and the Vercel AI SDK.",
+    "Notes that save as you type, and answer questions from what you wrote.",
 };
 
 export default function RootLayout({
@@ -36,11 +32,18 @@ export default function RootLayout({
       <html
         lang="en"
         suppressHydrationWarning
-        className={`${manrope.variable} ${fraunces.variable}`}
+        className={atkinson.variable}
       >
         <body className="font-sans antialiased">
-          <ConvexClientProvider>{children}</ConvexClientProvider>
-          <Toaster position="top-right" />
+          <ThemeProvider
+            attribute="class"
+            defaultTheme="system"
+            enableSystem
+            disableTransitionOnChange
+          >
+            <ConvexClientProvider>{children}</ConvexClientProvider>
+            <Toaster position="bottom-center" />
+          </ThemeProvider>
         </body>
       </html>
     </ConvexAuthNextjsServerProvider>

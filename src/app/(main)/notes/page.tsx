@@ -1,10 +1,15 @@
 import { Metadata } from "next";
-import { NotesPage } from "./notes-page";
+import { Suspense } from "react";
+import { NotesWorkspace } from "./notes-workspace";
 
 export const metadata: Metadata = {
-  title: "Your Notes",
+  title: "Your notes",
 };
 
 export default function Page() {
-  return <NotesPage />;
+  return (
+    <Suspense>
+      <NotesWorkspace />
+    </Suspense>
+  );
 }

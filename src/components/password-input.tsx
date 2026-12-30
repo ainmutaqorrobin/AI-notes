@@ -17,12 +17,12 @@ function PasswordInput({ className, ...props }: PasswordInputProps) {
     <div className="relative">
       <Input
         type={showPassword ? "text" : "password"}
-        className={cn("pr-10", className)}
+        className={cn("pr-12", className)}
         {...props}
       />
       <button
         type="button"
-        className="absolute right-0 top-0 h-full px-3 py-2"
+        className="absolute right-0 top-0 flex size-9 touch:size-10 items-center justify-center rounded-md focus-visible:outline-2 focus-visible:outline-ring"
         onClick={() => setShowPassword((prev) => !prev)}
         disabled={props.disabled}
       >

@@ -1,27 +1,35 @@
-import Link from "next/link";
+import { getLinkedNoteId } from "@/lib/chat";
+import { memo } from "react";
 import ReactMarkdown from "react-markdown";
+import { NoteLink } from "./note-link";
 
 interface MarkdownProps {
   children: string;
+  onOpenNote: (noteId: string) => void;
 }
 
-export default function Markdown({ children }: MarkdownProps) {
+// Images are left out. Text copied into a note could otherwise make an answer
+// load one from another site, with parts of the notes in its address.
+const DISALLOWED = ["img"];
+
+function Markdown({ children, onOpenNote }: MarkdownProps) {
   return (
     <ReactMarkdown
+      disallowedElements={DISALLOWED}
       components={{
         a: ({ href, children }) => {
-          const isInternalLink =
-            href?.startsWith(process.env.NEXT_PUBLIC_BASE_URL!) ||
-            href?.startsWith("/");
-          if (isInternalLink) {
-            return (
-              <Link href={href || "#"} className="text-primary hover:underline">
-                {children}
-              </Link>
-            );
-          }
-          return (
-            <a href={href || "#"} className="text-primary hover:underline">
+          const noteId = getLinkedNoteId(href);
+          return noteId ? (
+            <NoteLink noteId={noteId} onOpen={onOpenNote}>
+              {children}
+            </NoteLink>
+          ) : (
+            <a
+              href={href}
+              target="_blank"
+              rel="noreferrer"
+              className="text-primary underline underline-offset-4"
+            >
               {children}
             </a>
           );
@@ -32,3 +40,5 @@ export default function Markdown({ children }: MarkdownProps) {
     </ReactMarkdown>
   );
 }
+
+export default memo(Markdown);

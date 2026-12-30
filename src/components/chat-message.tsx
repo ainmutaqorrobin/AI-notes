@@ -1,61 +1,72 @@
-import { cn } from "@/lib/utils";
-import { Bot, User2 } from "lucide-react";
-import { isTextUIPart, isToolUIPart, UIMessage } from "ai";
+import { getMessageText, getSources } from "@/lib/chat";
+import { UIMessage } from "ai";
+import { Doc } from "../../convex/_generated/dataModel";
 import Markdown from "./markdown";
+import { NoteLink } from "./note-link";
 
 interface ChatMessageProps {
   message: UIMessage;
+  notes: Doc<"notes">[];
   /** True while more of this message may still arrive. */
   isPending: boolean;
+  onOpenNote: (noteId: string) => void;
 }
 
-function ChatMessage({ message, isPending }: ChatMessageProps) {
-  // Text written before a search is only a lead-in, so show what follows it.
-  const lastToolIndex = message.parts.findLastIndex(isToolUIPart);
-  const text = message.parts
-    .slice(lastToolIndex + 1)
-    .filter(isTextUIPart)
-    .map((part) => part.text)
-    .join("\n\n");
+function ChatMessage({ message, notes, isPending, onOpenNote }: ChatMessageProps) {
+  const text = getMessageText(message);
+  // Until there is text, the chat shows its progress or what went wrong.
+  if (!text) return null;
 
-  // The reply failed before any text arrived. The chat shows the error.
-  if (!text && !isPending) return null;
+  if (message.role === "user")
+    return (
+      <li className="ml-auto w-fit max-w-[85%] rounded-lg bg-secondary px-4 py-2.5 break-words whitespace-pre-wrap text-secondary-foreground">
+        <span className="sr-only">You asked: </span>
+        {text}
+      </li>
+    );
 
   return (
-    <div
-      className={cn(
-        "flex w-full flex-col gap-2",
-        message.role === "user" ? "items-end" : "items-start"
-      )}
-    >
-      <div className="flex items-center gap-2 px-1 text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-        {message.role === "assistant" ? (
-          <>
-            <Bot className="size-3.5 text-primary" />
-            Assistant
-          </>
-        ) : (
-          <>
-            <User2 className="size-3.5" />
-            You
-          </>
-        )}
-      </div>
-
+    <li>
+      <span className="sr-only">Answer: </span>
       <div
-        className={cn(
-          "prose prose-neutral dark:prose-invert max-w-full break-words rounded-[1.45rem] border px-4 py-3 text-sm leading-7 shadow-[0_12px_28px_-22px_rgba(var(--shadow-color)/0.45)] [&_*]:break-words",
-          message.role === "user"
-            ? "max-w-[88%] bg-primary border-primary/30 text-primary-foreground prose-headings:text-primary-foreground prose-p:text-primary-foreground prose-strong:text-primary-foreground"
-            : "surface-soft max-w-[94%] border-border/80"
-        )}
+        data-answer
+        className="prose prose-neutral dark:prose-invert max-w-none leading-relaxed break-words prose-headings:text-lg"
       >
-        {text ? (
-          <Markdown>{text}</Markdown>
-        ) : (
-          <div className="italic">Searching notes...</div>
-        )}
+        <Markdown onOpenNote={onOpenNote}>{text}</Markdown>
       </div>
+      {!isPending && (
+        <Sources message={message} notes={notes} onOpenNote={onOpenNote} />
+      )}
+    </li>
+  );
+}
+
+function Sources({
+  message,
+  notes,
+  onOpenNote,
+}: Omit<ChatMessageProps, "isPending">) {
+  const sources = getSources(message, notes);
+  if (sources.notes.length === 0) return null;
+
+  return (
+    <div className="mt-3 border-t border-border pt-2 text-sm">
+      <p className="text-muted-foreground">
+        {sources.isLinked ? "From your notes" : "Closest notes found"}
+      </p>
+      <ul>
+        {sources.notes.map((note) => (
+          <li key={note._id}>
+            <NoteLink
+              noteId={note._id}
+              onOpen={onOpenNote}
+              className="block truncate py-1.5 touch:py-3"
+            >
+              {note.title.trim() || "Untitled"}
+            </NoteLink>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

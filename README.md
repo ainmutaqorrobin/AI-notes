@@ -1,36 +1,80 @@
-# 🧠 Note AI — AI-Powered Notes with RAG
+# AI Notes
 
-Note AI is an intelligent note-taking application powered by **AI**. It allows users to create and manage notes, and then **ask questions about their notes** using **RAG (Retrieval-Augmented Generation)** with OpenAI. It’s a great example of combining **Next.js**, **Convex**, and the **Vercel AI SDK** to build real-time, full-stack AI experiences.
+A notes app that saves as you type and answers questions from your own notes.
 
-## 🚀 Features
+**Live site:** https://ai-notes-vert.vercel.app
 
-- 📝 Create and manage notes in a modern, clean UI
-- 🤖 Ask questions based on your own notes using AI (RAG)
-- 🔐 Authentication with Convex
-- ⚡ Real-time, serverless backend using Convex
-- 🌗 Dark mode with `next-themes`
-- 💬 Streaming AI responses using Vercel AI SDK v5
-- 🎨 Styled with Tailwind CSS and Radix UI
+## What it does
 
-## 📦 Tech Stack
+- Write, edit and search notes. Everything saves by itself, and a deleted note can be brought back for 10 seconds.
+- Ask a question, and get an answer with links to the notes it came from.
+- If the same note is edited in two places, neither version is lost.
+- Works on phones and in light and dark mode.
 
-- **Next.js 15** with Turbopack
-- **React 19** with `react-hook-form` and `zod` for forms and validation
-- **Convex** for backend and authentication
-- **OpenAI** via the `ai` SDK for AI-powered answers
-- **Radix UI** components for dialogs and menus
-- **Tailwind CSS v4** for styling
-- **Lucide Icons**, **Sonner Toasts**, and more...
+## How it is built
 
-## 🛠️ Getting Started
+| Part | Used for |
+| --- | --- |
+| Next.js 15, React 19 | The website |
+| Convex | Database, sign-in and server functions |
+| OpenAI, through the AI SDK 7 | Answers, and the search index behind them |
+| Tailwind CSS 4, Radix UI | Styles, buttons and menus |
+
+When a note changes, it is saved first and indexed for the AI about 10 seconds later. If OpenAI is down, notes still save.
+
+## Run it on your computer
+
+You need Node.js 22 and an OpenAI API key.
+
+1. Install the packages:
+
+   ```bash
+   npm install
+   ```
+
+2. Start the backend. The first time, this asks you to sign in to Convex and creates a development database.
+
+   ```bash
+   npx convex dev
+   ```
+
+3. In a second terminal, set up sign-in, then add your OpenAI key. You only need to do this once. To keep the key out of your terminal history, you can add it in the Convex dashboard instead.
+
+   ```bash
+   npx @convex-dev/auth
+   npx convex env set OPENAI_API_KEY your-key
+   ```
+
+4. Start the website, then open http://localhost:3000:
+
+   ```bash
+   npm run dev
+   ```
+
+To use a different chat model, set `OPENAI_CHAT_MODEL` in Convex. The default is `gpt-6-luna`.
+
+## Check your changes
 
 ```bash
-# Install dependencies
-npm install
-
-# Run Convex for backend
-npx convex dev
-
-# Run in development mode
-npm run dev
+npm test
+npm run lint
+npx tsc --noEmit
+npm run build
 ```
+
+The tests use fake OpenAI replies, so they are free to run. Ask a real question in the app before releasing a change to the chat.
+
+## Release
+
+Merging to `main` releases the website and the backend together. Vercel builds with:
+
+```bash
+npx convex deploy --cmd 'npm run build'
+```
+
+Preview builds of pull requests fail on purpose, because Convex refuses to change the live backend from a preview.
+
+## Good to know
+
+- Passwords cannot be reset yet.
+- Conversations with the AI are not saved.
