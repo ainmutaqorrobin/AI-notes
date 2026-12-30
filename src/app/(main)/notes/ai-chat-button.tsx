@@ -224,7 +224,7 @@ function AIChatBox({ open, onClose }: AIChatBoxProps) {
               onChange={(event) => setInput(event.target.value)}
               onKeyDown={handleKeyDown}
               placeholder="Ask about a decision, meeting, or note..."
-              className="max-h-[120px] min-h-[84px] resize-none border-0 bg-transparent p-0 shadow-none focus-visible:ring-0"
+              className="max-h-[120px] min-h-[84px] resize-none rounded-none border-0 bg-transparent p-0 shadow-none focus-visible:ring-0"
               maxLength={1000}
             />
             <Button
