@@ -18,16 +18,15 @@ export function NotesPage() {
 
   return (
     <div className="space-y-8">
-      <section className="surface-card relative overflow-hidden rounded-[2rem] border px-5 py-6 sm:px-7 lg:px-8">
-        <div className="absolute inset-x-10 top-0 h-px editorial-rule" />
+      <section className="bg-card relative overflow-hidden rounded-lg border px-5 py-6 sm:px-7 lg:px-8">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-3xl space-y-4">
-            <p className="eyebrow">Knowledge workspace</p>
+            <p className="text-sm text-muted-foreground">Knowledge workspace</p>
             <div className="space-y-3">
-              <h1 className="text-balance text-4xl leading-[0.95] font-semibold sm:text-5xl">
+              <h1 className="text-4xl leading-tight font-semibold sm:text-5xl">
                 A calmer archive for notes worth finding later.
               </h1>
-              <p className="max-w-2xl text-sm leading-7 text-muted-foreground sm:text-base">
+              <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
                 Capture fragments, revisit decisions, and ask grounded questions
                 across your notes without losing the thread of your work.
               </p>
@@ -89,25 +88,25 @@ function StatCard({
   icon: ReactNode;
 }) {
   return (
-    <div className="surface-soft rounded-[1.5rem] border p-4">
+    <div className="bg-muted rounded-md border p-4">
       <div className="flex items-center justify-between gap-3">
-        <p className="eyebrow">{label}</p>
-        <div className="rounded-full bg-primary/10 p-2 text-primary">{icon}</div>
+        <p className="text-sm text-muted-foreground">{label}</p>
+        <div className="rounded-full bg-muted p-2 text-muted-foreground">{icon}</div>
       </div>
-      <p className="mt-4 text-3xl font-semibold tracking-[-0.05em]">{value}</p>
-      <p className="mt-2 text-sm leading-7 text-muted-foreground">{detail}</p>
+      <p className="mt-4 text-3xl font-semibold">{value}</p>
+      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{detail}</p>
     </div>
   );
 }
 
 function EmptyView() {
   return (
-    <section className="surface-card rounded-[2rem] border px-6 py-12 text-center sm:px-10">
-      <p className="eyebrow">No notes yet</p>
+    <section className="bg-card rounded-lg border px-6 py-12 text-center sm:px-10">
+      <p className="text-sm text-muted-foreground">No notes yet</p>
       <h2 className="mt-3 text-3xl font-semibold">
         Start with one decision, meeting, or research thread.
       </h2>
-      <p className="mx-auto mt-4 max-w-xl text-sm leading-7 text-muted-foreground">
+      <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-muted-foreground">
         Once you create your first note, the workspace becomes searchable and
         the AI assistant can help retrieve what matters later.
       </p>
@@ -124,12 +123,12 @@ function LoadingSkeleton() {
       {[...Array(6)].map((_, i) => (
         <div
           key={i}
-          className="surface-card flex flex-col gap-5 rounded-[1.75rem] border p-6"
+          className="bg-card flex flex-col gap-5 rounded-lg border p-6"
         >
           <Skeleton className="h-4 w-24 rounded-full" />
-          <Skeleton className="h-8 w-3/4 rounded-xl" />
-          <Skeleton className="h-20 w-full rounded-[1.25rem]" />
-          <Skeleton className="h-20 w-5/6 rounded-[1.25rem]" />
+          <Skeleton className="h-8 w-3/4 rounded-md" />
+          <Skeleton className="h-20 w-full rounded-md" />
+          <Skeleton className="h-20 w-5/6 rounded-md" />
         </div>
       ))}
     </section>

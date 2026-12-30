@@ -85,18 +85,18 @@ function CreateNoteDialog({ open, onOpenChange }: CreateNoteDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-2xl">
-        <DialogHeader className="border-b border-border/70 pb-5">
+        <DialogHeader className="border-b border-border pb-5">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="eyebrow">New note</p>
+              <p className="text-sm text-muted-foreground">New note</p>
               <DialogTitle className="mt-2 text-3xl">Capture context</DialogTitle>
-              <DialogDescription className="mt-3 max-w-xl leading-7">
+              <DialogDescription className="mt-3 max-w-xl leading-relaxed">
                 Write a note that your future self and the AI assistant can both
                 understand. Titles should be specific. Bodies should keep the
                 useful context.
               </DialogDescription>
             </div>
-            <div className="surface-soft hidden rounded-[1.3rem] border p-3 text-primary sm:block">
+            <div className="bg-muted hidden rounded-md border p-3 text-muted-foreground sm:block">
               <NotebookPen className="size-5" />
             </div>
           </div>
@@ -147,9 +147,9 @@ function CreateNoteDialog({ open, onOpenChange }: CreateNoteDialogProps) {
                 )}
               />
 
-              <div className="surface-soft rounded-[1.35rem] border p-4 text-sm leading-7 text-muted-foreground">
+              <div className="bg-muted rounded-md border p-4 text-sm leading-relaxed text-muted-foreground">
                 <div className="flex items-center gap-2 font-semibold text-foreground">
-                  <Sparkles className="size-4 text-primary" />
+                  <Sparkles className="size-4 text-muted-foreground" />
                   AI will index this note after save
                 </div>
                 <p className="mt-2">
@@ -159,7 +159,7 @@ function CreateNoteDialog({ open, onOpenChange }: CreateNoteDialogProps) {
               </div>
             </div>
 
-            <DialogFooter className="mt-6 border-t border-border/70 pt-5">
+            <DialogFooter className="mt-6 border-t border-border pt-5">
               <Button type="submit" disabled={isSubmitting} size="lg">
                 {isSubmitting ? "Saving..." : "Save note"}
               </Button>

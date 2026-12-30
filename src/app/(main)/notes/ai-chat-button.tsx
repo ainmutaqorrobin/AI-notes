@@ -137,30 +137,30 @@ function AIChatBox({ open, onClose }: AIChatBoxProps) {
       <button
         type="button"
         aria-label="Close AI assistant"
-        className="fixed inset-0 z-40 bg-[rgba(16,12,9,0.38)] backdrop-blur-[2px]"
+        className="fixed inset-0 z-40 bg-overlay"
         onClick={onClose}
       />
 
       <div
         className={cn(
-          "surface-card animate-in slide-in-from-right-10 fixed top-20 right-3 bottom-3 z-50 flex flex-col overflow-hidden rounded-[2rem] border duration-300 sm:right-4 lg:top-24 lg:bottom-4 2xl:right-16",
+          "bg-popover text-popover-foreground shadow-float animate-in slide-in-from-right-10 fixed top-20 right-3 bottom-3 z-50 flex flex-col overflow-hidden rounded-lg border duration-300 sm:right-4 lg:top-24 lg:bottom-4 2xl:right-16",
           isExpanded
             ? "w-[min(calc(100vw-1.5rem),40rem)]"
             : "w-[min(calc(100vw-1.5rem),30rem)]"
         )}
       >
-        <div className="border-b border-border/70 px-5 py-4">
+        <div className="border-b border-border px-5 py-4">
           <div className="flex items-start justify-between gap-4">
             <div className="flex items-start gap-3">
-              <div className="rounded-[1rem] bg-primary/12 p-3 text-primary">
+              <div className="rounded-md bg-muted p-3 text-muted-foreground">
                 <Bot className="size-5" />
               </div>
               <div>
-                <p className="eyebrow">Notes assistant</p>
+                <p className="text-sm text-muted-foreground">Notes assistant</p>
                 <h3 className="mt-1 text-xl font-semibold">
                   Ask across your saved context
                 </h3>
-                <p className="mt-2 max-w-md text-sm leading-7 text-muted-foreground">
+                <p className="mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">
                   Search, summarize, and reconnect ideas from your note archive.
                 </p>
               </div>
@@ -214,17 +214,17 @@ function AIChatBox({ open, onClose }: AIChatBoxProps) {
         </div>
 
         <form
-          className="border-t border-border/70 px-4 py-4 sm:px-5"
+          className="border-t border-border px-4 py-4 sm:px-5"
           onSubmit={onSubmit}
         >
-          <div className="surface-soft flex gap-3 rounded-[1.5rem] border p-3">
+          <div className="bg-muted flex gap-3 rounded-md border border-input p-3 has-[textarea:focus-visible]:outline-2">
             <Textarea
               ref={composerRef}
               value={input}
               onChange={(event) => setInput(event.target.value)}
               onKeyDown={handleKeyDown}
               placeholder="Ask about a decision, meeting, or note..."
-              className="max-h-[120px] min-h-[84px] resize-none rounded-none border-0 bg-transparent p-0 shadow-none focus-visible:ring-0"
+              className="max-h-[120px] min-h-[84px] resize-none rounded-none border-0 bg-transparent p-0 focus-visible:outline-none"
               maxLength={1000}
             />
             <Button
@@ -245,10 +245,10 @@ function AIChatBox({ open, onClose }: AIChatBoxProps) {
 
 function Loader() {
   return (
-    <div className="surface-soft ml-2 flex w-fit items-center gap-2 rounded-full border px-4 py-2 text-sm text-muted-foreground">
-      <div className="bg-primary size-1.5 animate-pulse rounded-full" />
-      <div className="bg-primary size-1.5 animate-pulse rounded-full delay-150" />
-      <div className="bg-primary size-1.5 animate-pulse rounded-full delay-300" />
+    <div className="bg-muted ml-2 flex w-fit items-center gap-2 rounded-full border px-4 py-2 text-sm text-muted-foreground">
+      <div className="bg-muted-foreground size-1.5 animate-pulse rounded-full" />
+      <div className="bg-muted-foreground size-1.5 animate-pulse rounded-full delay-150" />
+      <div className="bg-muted-foreground size-1.5 animate-pulse rounded-full delay-300" />
       Searching your notes
     </div>
   );
@@ -256,7 +256,7 @@ function Loader() {
 
 function ErrorMessage() {
   return (
-    <div className="rounded-[1rem] border border-destructive/20 bg-destructive/8 px-4 py-3 text-sm text-destructive">
+    <div className="rounded-md border border-destructive px-4 py-3 text-sm text-destructive">
       Something went wrong. Please try again.
     </div>
   );

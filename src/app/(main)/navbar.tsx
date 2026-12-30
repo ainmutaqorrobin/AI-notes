@@ -6,14 +6,14 @@ import { SignOutButton } from "./sign-out-button";
 
 export function Navbar() {
   return (
-    <header className="sticky top-0 z-40 border-b border-border/70 bg-background/75 backdrop-blur-xl">
+    <header className="sticky top-0 z-40 border-b border-border bg-background">
       <nav className="page-container flex min-h-18 items-center justify-between gap-4 py-3">
         <div className="flex min-w-0 items-center gap-4">
           <Link
             href="/notes"
             className="flex min-w-0 items-center gap-3 transition-opacity hover:opacity-85"
           >
-            <div className="surface-soft rounded-2xl border border-border/70 p-2">
+            <div className="bg-muted rounded-md border border-border p-2">
               <Image
                 src={logo}
                 alt="AI Notes logo"
@@ -23,10 +23,10 @@ export function Navbar() {
               />
             </div>
             <div className="min-w-0">
-              <p className="truncate text-sm font-semibold tracking-[0.14em] uppercase">
+              <p className="truncate text-sm font-semibold">
                 AI Notes
               </p>
-              <p className="truncate text-xs text-muted-foreground">
+              <p className="truncate text-sm text-muted-foreground">
                 Knowledge workspace with grounded AI recall
               </p>
             </div>

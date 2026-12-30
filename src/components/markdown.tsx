@@ -15,13 +15,13 @@ export default function Markdown({ children }: MarkdownProps) {
             href?.startsWith("/");
           if (isInternalLink) {
             return (
-              <Link href={href || "#"} className="text-primary hover:underline">
+              <Link href={href || "#"} className="text-primary underline underline-offset-4">
                 {children}
               </Link>
             );
           }
           return (
-            <a href={href || "#"} className="text-primary hover:underline">
+            <a href={href || "#"} className="text-primary underline underline-offset-4">
               {children}
             </a>
           );

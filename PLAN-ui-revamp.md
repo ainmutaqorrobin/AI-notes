@@ -1,11 +1,6 @@
 # Plan: AI Notes revamp
 
-Status: approved. Steps 1 and 2 are written and in review. They were tested on a temporary local Convex backend with a stand-in for OpenAI, and by hand on the development backend with real OpenAI calls.
-
-- Step 1: `revamp/notes-backend`
-- Step 2: `revamp/ai-sdk-upgrade`, which builds on step 1 and must be merged after it
-
-**Deadline: OpenAI shuts down the live chat model, `gpt-4.1-mini`, on 14 January 2027.** Step 2 changes the default to `gpt-6-luna`, so steps 1 and 2 must be live before then or chat stops working. `OPENAI_CHAT_MODEL` in the Convex dashboard overrides the default.
+Status: steps 1 and 2 were released on 30 December 2026. Step 3 is on the local branch `revamp/design-base`.
 
 ## Goal
 

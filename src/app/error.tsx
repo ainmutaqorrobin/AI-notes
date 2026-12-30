@@ -19,7 +19,7 @@ export default function Error({
     <div className="min-h-screen flex items-center justify-center p-4">
       <div className="max-w-md w-full text-center space-y-6">
         <div className="flex justify-center">
-          <AlertTriangle className="h-16 w-16 text-red-500" />
+          <AlertTriangle className="h-16 w-16 text-destructive" />
         </div>
 
         <div className="space-y-2">
@@ -50,7 +50,7 @@ export default function Error({
             <summary className="cursor-pointer font-medium text-sm text-muted-foreground">
               Error Details (Development)
             </summary>
-            <pre className="text-xs text-muted-foreground whitespace-pre-wrap overflow-auto">
+            <pre className="text-sm text-muted-foreground whitespace-pre-wrap overflow-auto">
               {error.message}
               {error.digest && `\nDigest: ${error.digest}`}
             </pre>

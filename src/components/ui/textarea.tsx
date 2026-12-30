@@ -11,7 +11,7 @@ const Textarea = React.forwardRef<
       ref={ref}
       data-slot="textarea"
       className={cn(
-        "border-input placeholder:text-muted-foreground surface-soft flex field-sizing-content min-h-24 w-full rounded-[1.25rem] border px-4 py-3 text-[0.95rem] shadow-[inset_0_1px_0_rgba(255,255,255,0.24)] transition-[color,box-shadow,border-color,background-color] outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive disabled:cursor-not-allowed disabled:opacity-50",
+        "flex field-sizing-content min-h-24 w-full rounded-md px-3 py-2 leading-relaxed border border-input bg-card text-base transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-ring aria-invalid:border-destructive aria-invalid:outline-destructive disabled:cursor-not-allowed disabled:opacity-50",
         className
       )}
       {...props}

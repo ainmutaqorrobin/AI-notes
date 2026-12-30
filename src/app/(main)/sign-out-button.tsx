@@ -11,7 +11,8 @@ export function SignOutButton() {
       variant="outline"
       onClick={() => signOut()}
       title="Sign out"
-      className="rounded-full"
+      size="icon"
+      aria-label="Sign out"
     >
       <LogOut />
     </Button>

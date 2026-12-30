@@ -28,10 +28,10 @@ function ChatMessage({ message, isPending }: ChatMessageProps) {
         message.role === "user" ? "items-end" : "items-start"
       )}
     >
-      <div className="flex items-center gap-2 px-1 text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+      <div className="flex items-center gap-2 px-1 text-sm font-semibold text-muted-foreground">
         {message.role === "assistant" ? (
           <>
-            <Bot className="size-3.5 text-primary" />
+            <Bot className="size-3.5 text-muted-foreground" />
             Assistant
           </>
         ) : (
@@ -44,10 +44,10 @@ function ChatMessage({ message, isPending }: ChatMessageProps) {
 
       <div
         className={cn(
-          "prose prose-neutral dark:prose-invert max-w-full break-words rounded-[1.45rem] border px-4 py-3 text-sm leading-7 shadow-[0_12px_28px_-22px_rgba(var(--shadow-color)/0.45)] [&_*]:break-words",
+          "prose prose-neutral dark:prose-invert max-w-full break-words rounded-md border px-4 py-3 text-sm leading-relaxed [&_*]:break-words",
           message.role === "user"
-            ? "max-w-[88%] bg-primary border-primary/30 text-primary-foreground prose-headings:text-primary-foreground prose-p:text-primary-foreground prose-strong:text-primary-foreground"
-            : "surface-soft max-w-[94%] border-border/80"
+            ? "max-w-[88%] bg-secondary text-secondary-foreground"
+            : "bg-muted max-w-[94%] border-border"
         )}
       >
         {text ? (

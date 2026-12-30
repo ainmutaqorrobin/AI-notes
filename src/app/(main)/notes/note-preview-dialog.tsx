@@ -54,12 +54,12 @@ export function NotePreviewDialog({ note }: NotePreviewDialogProps) {
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
       <DialogContent className="max-h-[85vh] overflow-hidden sm:max-w-3xl">
-        <DialogHeader className="border-b border-border/70 pb-5">
-          <p className="eyebrow">{formatNoteDate(note._creationTime)}</p>
+        <DialogHeader className="border-b border-border pb-5">
+          <p className="text-sm text-muted-foreground">{formatNoteDate(note._creationTime)}</p>
           <DialogTitle className="mt-2 text-3xl leading-tight">
             {note.title}
           </DialogTitle>
-          <div className="mt-4 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+          <div className="mt-4 flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
             <MetaChip icon={<FileText className="size-3.5" />}>
               {getNoteWordCount(note.body)} words
             </MetaChip>
@@ -70,14 +70,14 @@ export function NotePreviewDialog({ note }: NotePreviewDialogProps) {
         </DialogHeader>
 
         <div className="overflow-y-auto pr-1">
-          <div className="surface-soft rounded-[1.6rem] border p-5">
-            <div className="prose prose-neutral max-w-none whitespace-pre-wrap text-sm leading-8 text-foreground dark:prose-invert">
+          <div className="bg-muted rounded-md border p-5">
+            <div className="prose prose-neutral max-w-none whitespace-pre-wrap text-sm leading-relaxed text-foreground dark:prose-invert">
               {note.body}
             </div>
           </div>
         </div>
 
-        <DialogFooter className="border-t border-border/70 pt-5">
+        <DialogFooter className="border-t border-border pt-5">
           <Button
             variant="destructive"
             className="gap-2"
@@ -101,7 +101,7 @@ function MetaChip({
   children: ReactNode;
 }) {
   return (
-    <span className="surface-soft inline-flex items-center gap-2 rounded-full border px-3 py-1.5">
+    <span className="bg-muted inline-flex items-center gap-2 rounded-full border px-3 py-1.5">
       {icon}
       {children}
     </span>
