@@ -191,7 +191,7 @@ test("one code a minute and five a day are sent", async () => {
 test("if the email cannot be sent, it says so and can be tried again", async () => {
   const { t, request, emails, mailer } = await setupReset();
   mailer.isDown = true;
-  await expect(request()).rejects.toThrow("Email refused: 401");
+  await expect(request()).rejects.toThrow("Email not sent: status 401");
   mailer.isDown = false;
   await request();
   expect(emails).toHaveLength(1);

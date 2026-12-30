@@ -60,7 +60,7 @@ npx convex env set SEND_JER_TOKEN your-token-secret
 
 The live site has its own settings. Add `--prod` to set them there. Use a separate token for it.
 
-The address that emails come from is part of the token's SMTP settings in send-jer. It tries each email once, so if a code never arrives, look at Email logs there for the reason.
+The address that emails come from is part of the token's SMTP settings in send-jer. If send-jer is down, the app tries three times, then asks the person to try again later. Once send-jer has taken an email, it tries to deliver it only once, so if a code never arrives, look at Email logs there for the reason.
 
 To use a different chat model, set `OPENAI_CHAT_MODEL` in Convex. The default is `gpt-6-luna`.
 

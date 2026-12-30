@@ -82,7 +82,10 @@ function EmailStep({
       onSent(email);
     } catch (error) {
       console.error("Reset email failed", error);
-      form.setError("root", { message: FAILED });
+      form.setError("root", {
+        message:
+          "We couldn't send the code. Try again in a few minutes. Your password has not changed.",
+      });
     }
   }
 
