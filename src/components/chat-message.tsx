@@ -1,14 +1,25 @@
 import { cn } from "@/lib/utils";
 import { Bot, User2 } from "lucide-react";
-import { UIMessage } from "ai";
+import { isTextUIPart, isToolUIPart, UIMessage } from "ai";
 import Markdown from "./markdown";
 
 interface ChatMessageProps {
   message: UIMessage;
+  /** True while more of this message may still arrive. */
+  isPending: boolean;
 }
 
-function ChatMessage({ message }: ChatMessageProps) {
-  const currentStep = message.parts[message.parts.length - 1];
+function ChatMessage({ message, isPending }: ChatMessageProps) {
+  // Text written before a search is only a lead-in, so show what follows it.
+  const lastToolIndex = message.parts.findLastIndex(isToolUIPart);
+  const text = message.parts
+    .slice(lastToolIndex + 1)
+    .filter(isTextUIPart)
+    .map((part) => part.text)
+    .join("\n\n");
+
+  // The reply failed before any text arrived. The chat shows the error.
+  if (!text && !isPending) return null;
 
   return (
     <div
@@ -39,10 +50,9 @@ function ChatMessage({ message }: ChatMessageProps) {
             : "surface-soft max-w-[94%] border-border/80"
         )}
       >
-        {currentStep?.type === "text" && (
-          <Markdown>{currentStep.text}</Markdown>
-        )}
-        {currentStep?.type === "tool-invocation" && (
+        {text ? (
+          <Markdown>{text}</Markdown>
+        ) : (
           <div className="italic">Searching notes...</div>
         )}
       </div>

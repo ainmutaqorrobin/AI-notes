@@ -71,7 +71,6 @@ function AIChatBox({ open, onClose }: AIChatBoxProps) {
       },
     }),
     messages: initialMessages,
-    maxSteps: 3,
   });
 
   const isProcessing = status === "submitted" || status === "streaming";
@@ -203,8 +202,12 @@ function AIChatBox({ open, onClose }: AIChatBoxProps) {
           ref={scrollAreaRef}
           className="flex-1 space-y-4 overflow-y-auto px-4 py-4 sm:px-5"
         >
-          {messages.map((message) => (
-            <ChatMessage key={message.id} message={message} />
+          {messages.map((message, index) => (
+            <ChatMessage
+              key={message.id}
+              message={message}
+              isPending={isProcessing && index === messages.length - 1}
+            />
           ))}
           {status === "submitted" && lastMessageIsUser && <Loader />}
           {status === "error" && <ErrorMessage />}
