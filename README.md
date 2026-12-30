@@ -83,7 +83,7 @@ Merging to `main` releases the website and the backend together. Vercel builds w
 npx convex deploy --cmd 'npm run build'
 ```
 
-Preview builds of pull requests fail on purpose, because Convex refuses to change the live backend from a preview.
+Pull requests get no preview build (`ignoreCommand` in `vercel.json` skips it), because Convex refuses to change the live backend from a preview.
 
 ## Good to know
 
