@@ -3,248 +3,320 @@
 import ChatMessage from "@/components/chat-message";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { getMessageText, getProgressText, getSuggestions } from "@/lib/chat";
 import { cn } from "@/lib/utils";
 import { useChat } from "@ai-sdk/react";
 import { useAuthToken } from "@convex-dev/auth/react";
-import { DefaultChatTransport, UIMessage } from "ai";
-import {
-  Bot,
-  Expand,
-  Minimize,
-  Send,
-  Trash,
-  X,
-} from "lucide-react";
-import { useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { DefaultChatTransport } from "ai";
+import { ArrowDown, ArrowUp, Square, X } from "lucide-react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Note } from "./use-note-savers";
 
 const convexSiteUrl = process.env.NEXT_PUBLIC_CONVEX_URL?.replace(
-  /.cloud$/,
+  /\.cloud$/,
   ".site"
 );
 
-const initialMessages: UIMessage[] = [
-  {
-    id: "welcome-message",
-    role: "assistant",
-    parts: [
-      {
-        type: "text",
-        text: "I can search across your notes, retrieve the relevant context, and summarize it into a direct answer.",
-      },
-    ],
-  },
-];
-
 interface AIChatProps {
+  className?: string;
   open: boolean;
+  /** Newest first, or undefined while they load. */
+  notes: Note[] | undefined;
+  onOpenNote: (noteId: string) => void;
   onClose: () => void;
 }
 
-export function AIChat({ open, onClose }: AIChatProps) {
+/** Stays mounted while closed, so the conversation is still there later. */
+export function AIChat({
+  className,
+  open,
+  notes = [],
+  onOpenNote,
+  onClose,
+}: AIChatProps) {
   const [input, setInput] = useState("");
-  const [isExpanded, setIsExpanded] = useState(false);
+  const [isStopped, setIsStopped] = useState(false);
+  const [announcement, setAnnouncement] = useState("");
+  const [isAtEnd, setIsAtEnd] = useState(true);
   const token = useAuthToken();
+  const panelRef = useRef<HTMLElement>(null);
   const composerRef = useRef<HTMLTextAreaElement>(null);
-  const scrollAreaRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const followRef = useRef(true);
 
-  const { messages, sendMessage, setMessages, status } = useChat({
+  const {
+    messages,
+    sendMessage,
+    setMessages,
+    regenerate,
+    stop,
+    clearError,
+    status,
+  } = useChat({
     transport: new DefaultChatTransport({
       api: `${convexSiteUrl}/api/chat`,
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
+      headers: { Authorization: `Bearer ${token}` },
     }),
-    messages: initialMessages,
   });
 
-  const isProcessing = status === "submitted" || status === "streaming";
+  const isBusy = status === "submitted" || status === "streaming";
+  const lastMessage = messages.at(-1);
+  const hasAnswerText =
+    lastMessage?.role === "assistant" && getMessageText(lastMessage) !== "";
+  const progress = isBusy && !hasAnswerText ? getProgressText(lastMessage) : "";
 
   useEffect(() => {
     if (!open) return;
-
-    const frame = window.requestAnimationFrame(() => {
-      scrollAreaRef.current?.scrollTo({
-        top: scrollAreaRef.current.scrollHeight,
-        behavior: "auto",
-      });
-      composerRef.current?.focus({ preventScroll: true });
-    });
-
-    return () => window.cancelAnimationFrame(frame);
-  }, [open, messages]);
-
-  useEffect(() => {
-    if (!open) return;
-
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
-    return () => {
-      document.body.style.overflow = previousOverflow;
-    };
+    // On a touch screen, typing would cover the examples with the keyboard.
+    if (window.matchMedia("(pointer: coarse)").matches) panelRef.current?.focus();
+    else composerRef.current?.focus();
+    followRef.current = true;
   }, [open]);
 
+  // Follow new text, unless the person has scrolled up to read.
+  useLayoutEffect(() => {
+    const area = scrollRef.current;
+    if (area && followRef.current) area.scrollTop = area.scrollHeight;
+  }, [open, messages, status]);
+
+  // Read out the whole answer once, instead of every piece as it arrives.
+  const wasBusy = useRef(false);
   useEffect(() => {
-    function handleEscape(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        onClose();
-      }
+    if (progress) setAnnouncement(progress);
+    else if (wasBusy.current && !isBusy) {
+      const answers = scrollRef.current?.querySelectorAll("[data-answer]");
+      setAnnouncement(
+        status === "ready" && !isStopped
+          ? (answers?.[answers.length - 1]?.textContent ?? "")
+          : ""
+      );
     }
+    wasBusy.current = isBusy;
+  }, [progress, isBusy, status, isStopped]);
 
-    if (open) {
-      window.addEventListener("keydown", handleEscape);
-    }
-
-    return () => window.removeEventListener("keydown", handleEscape);
-  }, [open, onClose]);
-
-  function onSubmit(event: React.FormEvent) {
-    event.preventDefault();
-    if (input.trim() && !isProcessing) {
-      sendMessage({ text: input });
-      setInput("");
-    }
+  function ask(text: string) {
+    if (!text.trim() || isBusy) return;
+    followRef.current = true;
+    setIsStopped(false);
+    void sendMessage({ text: text.trim() });
+    composerRef.current?.focus();
   }
 
-  function handleKeyDown(event: React.KeyboardEvent) {
-    if (event.key === "Enter" && !event.shiftKey) {
-      onSubmit(event);
-    }
+  function submit() {
+    if (!input.trim() || isBusy) return;
+    ask(input);
+    setInput("");
   }
 
-  if (!open || typeof document === "undefined") return null;
+  function askAgain() {
+    followRef.current = true;
+    setIsStopped(false);
+    void regenerate();
+    composerRef.current?.focus();
+  }
 
-  const lastMessageIsUser = messages[messages.length - 1].role === "user";
+  function startOver() {
+    setIsStopped(false);
+    setAnnouncement("");
+    clearError();
+    setMessages([]);
+    composerRef.current?.focus();
+  }
 
-  return createPortal(
-    <>
-      <button
-        type="button"
-        aria-label="Close AI assistant"
-        className="fixed inset-0 z-40 bg-overlay"
-        onClick={onClose}
-      />
+  if (!open) return null;
 
-      <div
-        className={cn(
-          "bg-popover text-popover-foreground shadow-float animate-in slide-in-from-right-10 fixed top-20 right-3 bottom-3 z-50 flex flex-col overflow-hidden rounded-lg border duration-300 sm:right-4 lg:top-24 lg:bottom-4 2xl:right-16",
-          isExpanded
-            ? "w-[min(calc(100vw-1.5rem),40rem)]"
-            : "w-[min(calc(100vw-1.5rem),30rem)]"
+  return (
+    <aside
+      ref={panelRef}
+      tabIndex={-1}
+      aria-label="Ask your notes"
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && !event.nativeEvent.isComposing) onClose();
+      }}
+      className={cn("flex flex-col bg-background outline-none", className)}
+    >
+      <header className="flex h-16 shrink-0 items-center gap-1 pr-3 pl-4">
+        <h2 className="min-w-0 flex-1 truncate text-lg font-semibold">
+          Ask your notes
+        </h2>
+        {messages.length > 0 && (
+          <Button variant="ghost" disabled={isBusy} onClick={startOver}>
+            New chat
+          </Button>
         )}
-      >
-        <div className="border-b border-border px-5 py-4">
-          <div className="flex items-start justify-between gap-4">
-            <div className="flex items-start gap-3">
-              <div className="rounded-md bg-muted p-3 text-muted-foreground">
-                <Bot className="size-5" />
-              </div>
-              <div>
-                <p className="text-sm text-muted-foreground">Notes assistant</p>
-                <h3 className="mt-1 text-xl font-semibold">
-                  Ask across your saved context
-                </h3>
-                <p className="mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">
-                  Search, summarize, and reconnect ideas from your note archive.
-                </p>
-              </div>
-            </div>
+        <Button variant="ghost" size="icon" aria-label="Close chat" onClick={onClose}>
+          <X />
+        </Button>
+      </header>
 
-            <div className="flex items-center gap-1">
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => setIsExpanded(!isExpanded)}
-                className="text-muted-foreground"
-                title={isExpanded ? "Minimize" : "Expand"}
-              >
-                {isExpanded ? <Minimize /> : <Expand />}
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => setMessages(initialMessages)}
-                className="text-muted-foreground"
-                title="Clear chat"
-                disabled={isProcessing}
-              >
-                <Trash />
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={onClose}
-                className="text-muted-foreground"
-                aria-label="Close"
-              >
-                <X className="size-4" />
-              </Button>
-            </div>
-          </div>
-        </div>
-
+      <div className="relative min-h-0 flex-1">
         <div
-          ref={scrollAreaRef}
-          className="flex-1 space-y-4 overflow-y-auto px-4 py-4 sm:px-5"
+          ref={scrollRef}
+          onScroll={({ currentTarget: area }) => {
+            const left = area.scrollHeight - area.scrollTop - area.clientHeight;
+            followRef.current = left < 24;
+            setIsAtEnd(followRef.current);
+          }}
+          // "relative" keeps the hidden text for screen readers in this box.
+          // Without it, a long chat makes the whole page scroll.
+          className="relative h-full overflow-y-auto"
         >
-          {messages.map((message, index) => (
-            <ChatMessage
-              key={message.id}
-              message={message}
-              isPending={isProcessing && index === messages.length - 1}
-            />
-          ))}
-          {status === "submitted" && lastMessageIsUser && <Loader />}
-          {status === "error" && <ErrorMessage />}
-        </div>
-
-        <form
-          className="border-t border-border px-4 py-4 sm:px-5"
-          onSubmit={onSubmit}
-        >
-          <div className="bg-muted flex gap-3 rounded-md border border-input p-3 has-[textarea:focus-visible]:outline-2">
-            <Textarea
-              ref={composerRef}
-              value={input}
-              onChange={(event) => setInput(event.target.value)}
-              onKeyDown={handleKeyDown}
-              placeholder="Ask about a decision, meeting, or note..."
-              className="max-h-[120px] min-h-[84px] resize-none rounded-none border-0 bg-transparent p-0 focus-visible:outline-none"
-              maxLength={1000}
-            />
-            <Button
-              type="submit"
-              size="icon"
-              disabled={!input.trim() || isProcessing}
-              className="self-end"
-              aria-label="Send"
-            >
-              <Send className="size-4" />
-            </Button>
+          <div className="mx-auto max-w-2xl px-4 pt-2 pb-6">
+            {messages.length === 0 ? (
+              <EmptyChat notes={notes} onAsk={ask} />
+            ) : (
+              <ol className="space-y-6">
+                {messages.map((message) => (
+                  <ChatMessage
+                    key={message.id}
+                    message={message}
+                    notes={notes}
+                    isPending={isBusy && message === lastMessage}
+                    onOpenNote={onOpenNote}
+                  />
+                ))}
+              </ol>
+            )}
+            {progress && (
+              <p className="mt-6 animate-pulse text-muted-foreground">{progress}</p>
+            )}
+            <div role="alert">
+              {status === "error" && (
+                <Problem
+                  message="The answer did not come through. Check your connection and try again."
+                  onRetry={askAgain}
+                />
+              )}
+            </div>
+            <div role="status">
+              {isStopped && !isBusy && status !== "error" && (
+                <Problem message="You stopped this answer." onRetry={askAgain} />
+              )}
+            </div>
           </div>
-        </form>
+        </div>
+        {!isAtEnd && (
+          <Button
+            variant="outline"
+            className="absolute bottom-3 left-1/2 -translate-x-1/2 shadow-float"
+            onClick={() => {
+              const area = scrollRef.current;
+              area?.scrollTo({ top: area.scrollHeight });
+              composerRef.current?.focus({ preventScroll: true });
+            }}
+          >
+            <ArrowDown />
+            Latest
+          </Button>
+        )}
       </div>
-    </>,
-    document.body
+
+      <p role="status" className="sr-only">
+        {announcement}
+      </p>
+
+      <form
+        className="mx-auto flex w-full max-w-2xl shrink-0 items-end gap-2 p-4 pt-2"
+        onSubmit={(event) => {
+          event.preventDefault();
+          submit();
+        }}
+      >
+        <Textarea
+          ref={composerRef}
+          rows={1}
+          value={input}
+          onChange={(event) => setInput(event.target.value)}
+          onKeyDown={(event) => {
+            if (
+              event.key !== "Enter" ||
+              event.shiftKey ||
+              event.nativeEvent.isComposing
+            )
+              return;
+            event.preventDefault();
+            submit();
+          }}
+          aria-label="Your question"
+          placeholder="Ask a question"
+          maxLength={1000}
+          className="max-h-40 min-h-11 flex-1 resize-none"
+        />
+        {isBusy ? (
+          <Button
+            key="stop"
+            variant="outline"
+            onClick={() => {
+              setIsStopped(true);
+              void stop();
+              composerRef.current?.focus();
+            }}
+            type="button"
+          >
+            <Square />
+            Stop
+          </Button>
+        ) : (
+          <Button
+            key="send"
+            type="submit"
+            variant="outline"
+            size="icon"
+            aria-label="Send question"
+            disabled={!input.trim()}
+          >
+            <ArrowUp />
+          </Button>
+        )}
+      </form>
+    </aside>
   );
 }
 
-function Loader() {
+function EmptyChat({
+  notes,
+  onAsk,
+}: {
+  notes: Note[];
+  onAsk: (question: string) => void;
+}) {
+  const suggestions = getSuggestions(notes);
+  if (suggestions.length === 0)
+    return (
+      <p className="text-muted-foreground">
+        Answers come from your notes. Write one first, then ask about it here.
+      </p>
+    );
+
   return (
-    <div className="bg-muted ml-2 flex w-fit items-center gap-2 rounded-full border px-4 py-2 text-sm text-muted-foreground">
-      <div className="bg-muted-foreground size-1.5 animate-pulse rounded-full" />
-      <div className="bg-muted-foreground size-1.5 animate-pulse rounded-full delay-150" />
-      <div className="bg-muted-foreground size-1.5 animate-pulse rounded-full delay-300" />
-      Searching your notes
-    </div>
+    <>
+      <p className="text-muted-foreground">
+        Answers come from your notes, with links to the ones used. For example:
+      </p>
+      <ul className="mt-4 space-y-2">
+        {suggestions.map((question) => (
+          <li key={question}>
+            <Button
+              variant="outline"
+              className="h-auto min-h-11 w-full justify-start py-2 text-left font-normal whitespace-normal"
+              onClick={() => onAsk(question)}
+            >
+              <span className="min-w-0 break-words">{question}</span>
+            </Button>
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }
 
-function ErrorMessage() {
+function Problem({ message, onRetry }: { message: string; onRetry: () => void }) {
   return (
-    <div className="rounded-md border border-destructive px-4 py-3 text-sm text-destructive">
-      Something went wrong. Please try again.
+    <div className="mt-6 flex flex-wrap items-center gap-3 rounded-md border border-input bg-muted px-4 py-3">
+      <p className="min-w-48 flex-1">{message}</p>
+      <Button variant="outline" onClick={onRetry}>
+        Try again
+      </Button>
     </div>
   );
 }

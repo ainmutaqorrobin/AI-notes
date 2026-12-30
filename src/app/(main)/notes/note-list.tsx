@@ -72,6 +72,7 @@ export function NoteList({
           size="icon"
           className="md:hidden"
           aria-label="Ask AI"
+          data-ask-ai
           onClick={onAsk}
         >
           <Sparkles />

@@ -11,6 +11,7 @@ import {
   NoteText,
   SaveStatus,
 } from "@/lib/note-saver";
+import { cn } from "@/lib/utils";
 import { ArrowLeft, Ellipsis, Trash2 } from "lucide-react";
 import { ReactNode, useEffect, useRef, useSyncExternalStore } from "react";
 import { Note, Saver } from "./use-note-savers";
@@ -20,6 +21,8 @@ interface NoteEditorProps {
   /** The note on the server, or undefined before it is first saved. */
   note: Note | undefined;
   actions: ReactNode;
+  /** True if the chat takes the place of the list in a medium window. */
+  isListHidden: boolean;
   onClose: () => void;
   onDelete: () => void;
   onSaveCopy: () => void;
@@ -29,6 +32,7 @@ export function NoteEditor({
   saver,
   note,
   actions,
+  isListHidden,
   onClose,
   onDelete,
   onSaveCopy,
@@ -65,7 +69,7 @@ export function NoteEditor({
         <Button
           variant="ghost"
           size="icon"
-          className="md:hidden"
+          className={cn("md:hidden", isListHidden && "md:inline-flex xl:hidden")}
           aria-label="Back to notes"
           onClick={onClose}
         >

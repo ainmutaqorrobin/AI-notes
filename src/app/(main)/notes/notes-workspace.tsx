@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import { useMutation, useQuery } from "convex/react";
 import { Sparkles } from "lucide-react";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { api } from "../../../../convex/_generated/api";
 import { Id } from "../../../../convex/_generated/dataModel";
@@ -27,11 +27,16 @@ function showInUrl(noteId: string | null, mode: "push" | "replace" = "push") {
   else window.history.replaceState(null, "", url);
 }
 
+/** Matches the `md` classes below. Under it, the chat covers the whole screen. */
+const isPhone = () => !window.matchMedia("(min-width: 48rem)").matches;
+
 export function NotesWorkspace() {
   const notes = useQuery(api.notes.getUserNotes);
   const deleteNote = useMutation(api.notes.deleteNote);
   const restoreNote = useMutation(api.notes.restoreNote);
   const [chatOpen, setChatOpen] = useState(false);
+  /** True if opening the chat added a history entry, so that Back closes it. */
+  const chatInHistory = useRef(false);
 
   const openId = useSearchParams().get("noteId");
   const [draftKey, setDraftKey] = useState(nextDraftKey);
@@ -103,8 +108,55 @@ export function NotesWorkspace() {
     };
   }, [openKey, savers]);
 
-  // Follow a link from the chat to its note.
-  useEffect(() => setChatOpen(false), [openId]);
+  // On a phone, the chat would cover the note that was just opened.
+  useEffect(() => {
+    if (!isPhone()) return;
+    chatInHistory.current = false;
+    setChatOpen(false);
+  }, [openId]);
+
+  useEffect(() => {
+    const handleBack = () => {
+      if (!chatInHistory.current) return;
+      chatInHistory.current = false;
+      setChatOpen(false);
+    };
+    window.addEventListener("popstate", handleBack);
+    return () => window.removeEventListener("popstate", handleBack);
+  }, []);
+
+  // Closing the chat removes the focused control, so return to its button.
+  const wasChatOpen = useRef(false);
+  useEffect(() => {
+    if (wasChatOpen.current && !chatOpen && document.activeElement === document.body)
+      [...document.querySelectorAll<HTMLElement>("[data-ask-ai]")]
+        .find((button) => button.offsetParent !== null)
+        ?.focus();
+    wasChatOpen.current = chatOpen;
+  }, [chatOpen]);
+
+  function openChat() {
+    setChatOpen(true);
+    if (!isPhone()) return;
+    window.history.pushState(null, "", window.location.href);
+    chatInHistory.current = true;
+  }
+
+  function closeChat() {
+    setChatOpen(false);
+    if (!chatInHistory.current) return;
+    chatInHistory.current = false;
+    window.history.back();
+  }
+
+  const openFromChat = useCallback((noteId: string) => {
+    const isOpen = new URLSearchParams(window.location.search).get("noteId") === noteId;
+    // Going back from the note should not lead to a chat that has closed.
+    if (chatInHistory.current) showInUrl(noteId, "replace");
+    else if (!isOpen) showInUrl(noteId);
+    chatInHistory.current = false;
+    if (isPhone()) setChatOpen(false);
+  }, []);
 
   const [held, setHeld] = useState<{
     noteId: string;
@@ -167,7 +219,12 @@ export function NotesWorkspace() {
   }
 
   const askButton = (
-    <Button variant="ghost" onClick={() => setChatOpen(true)}>
+    <Button
+      variant="ghost"
+      data-ask-ai
+      aria-expanded={chatOpen}
+      onClick={() => (chatOpen ? closeChat() : openChat())}
+    >
       <Sparkles />
       Ask AI
     </Button>
@@ -178,18 +235,27 @@ export function NotesWorkspace() {
       <NoteList
         className={cn(
           "w-full md:w-80 lg:w-96",
-          openId !== null && "hidden md:flex"
+          openId !== null && "hidden md:flex",
+          // Three columns need a wide window. Below that, the chat takes the
+          // place of the list, or of the empty space where a note would be.
+          chatOpen && "max-md:invisible",
+          chatOpen && openId !== null && "md:hidden xl:flex"
         )}
         notes={sortedNotes}
         openId={openId}
         onOpen={(noteId) => showInUrl(noteId)}
         onNew={() => startNote()}
-        onAsk={() => setChatOpen(true)}
+        onAsk={openChat}
         saveAll={saveAll}
       />
 
       <main
-        className={cn("min-w-0 flex-1 bg-card", openId === null && "hidden md:block")}
+        className={cn(
+          "min-w-0 flex-1 bg-card",
+          openId === null && "hidden md:block",
+          chatOpen && "max-md:invisible",
+          chatOpen && openId === null && "md:hidden xl:block"
+        )}
       >
         {saver ? (
           <NoteEditor
@@ -197,6 +263,7 @@ export function NotesWorkspace() {
             saver={saver}
             note={openNote}
             actions={askButton}
+            isListHidden={chatOpen}
             onClose={() => showInUrl(null)}
             onDelete={() => void handleDelete(saver)}
             onSaveCopy={() => {
@@ -220,7 +287,16 @@ export function NotesWorkspace() {
         )}
       </main>
 
-      <AIChat open={chatOpen} onClose={() => setChatOpen(false)} />
+      <AIChat
+        className={cn(
+          "max-md:fixed max-md:inset-0 max-md:z-40 xl:w-96 xl:flex-none xl:border-l 2xl:w-[28rem]",
+          openId === null ? "md:flex-1" : "md:w-96 md:flex-none md:border-l"
+        )}
+        open={chatOpen}
+        notes={sortedNotes}
+        onOpenNote={openFromChat}
+        onClose={closeChat}
+      />
     </div>
   );
 }
