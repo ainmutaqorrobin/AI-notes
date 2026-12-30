@@ -1,14 +1,13 @@
-/// <reference types="vite/client" />
-import { convexTest } from "convex-test";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import schema from "../convex/schema";
+import { rateLimiter } from "../convex/rateLimits";
+import { getProblemText } from "../src/lib/chat";
+import { startBackend } from "./setup";
 
 /*
  * These tests run the real AI SDK and replace only the network. They check what
  * is sent to OpenAI as well as what comes back to the browser.
  */
 
-const modules = import.meta.glob("../convex/**/*.*s");
 const vector = Array.from({ length: 1536 }, () => 0.1);
 
 type Event = { type: string; [key: string]: unknown };
@@ -93,7 +92,7 @@ async function ask(replies: Response[], messages: unknown[] = [question]) {
     return replies.shift() ?? Response.error();
   });
 
-  const t = convexTest(schema, modules);
+  const t = startBackend();
   const userId = await t.run(async (ctx) => {
     const userId = await ctx.db.insert("users", {});
     const noteId = await ctx.db.insert("notes", {
@@ -297,10 +296,39 @@ test("a question after a failed search still works", async () => {
 test("signed-out visitors are refused before any OpenAI call", async () => {
   const fetchSpy = vi.fn();
   vi.stubGlobal("fetch", fetchSpy);
-  const response = await convexTest(schema, modules).fetch("/api/chat", {
+  const response = await startBackend().fetch("/api/chat", {
     method: "POST",
     body: JSON.stringify({ messages: [question] }),
   });
   expect(response.status).toBe(401);
+  expect(fetchSpy).not.toHaveBeenCalled();
+});
+
+test("too many questions are refused before anything is paid for", async () => {
+  const fetchSpy = vi.fn();
+  vi.stubGlobal("fetch", fetchSpy);
+  vi.spyOn(console, "warn").mockImplementation(() => {});
+  const send = async (used: "own" | "shared") => {
+    const t = startBackend();
+    const userId = await t.run(async (ctx) => {
+      const userId = await ctx.db.insert("users", {});
+      if (used === "own")
+        await rateLimiter.limit(ctx, "questionsPerUser", { key: userId, count: 20 });
+      else await rateLimiter.limit(ctx, "questions", { count: 500 });
+      return userId;
+    });
+    return await t
+      .withIdentity({ subject: `${userId}|session` })
+      .fetch("/api/chat", {
+        method: "POST",
+        body: JSON.stringify({ messages: [question] }),
+      });
+  };
+  for (const used of ["own", "shared"] as const) {
+    const response = await send(used);
+    expect(response.status).toBe(429);
+    expect(response.headers.get("Access-Control-Allow-Origin")).toBe("*");
+    expect(getProblemText(new Error(await response.text()))).toContain("a lot of");
+  }
   expect(fetchSpy).not.toHaveBeenCalled();
 });

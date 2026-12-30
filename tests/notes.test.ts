@@ -1,21 +1,18 @@
-/// <reference types="vite/client" />
-import { convexTest } from "convex-test";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { api, internal } from "../convex/_generated/api";
 import { Id } from "../convex/_generated/dataModel";
-import schema from "../convex/schema";
 import { generateEmbedding, generateEmbeddings } from "../src/lib/embeddings";
+import { startBackend } from "./setup";
 
 vi.mock("../src/lib/embeddings", () => ({
   generateEmbeddings: vi.fn(),
   generateEmbedding: vi.fn(),
 }));
 
-const modules = import.meta.glob("../convex/**/*.*s");
 const vector = Array.from({ length: 1536 }, () => 0.1);
 
 async function setup() {
-  const t = convexTest(schema, modules);
+  const t = startBackend();
   const signUp = async () => {
     const userId = await t.run((ctx) => ctx.db.insert("users", {}));
     return { userId, as: t.withIdentity({ subject: `${userId}|session` }) };
@@ -294,4 +291,22 @@ test("empty and oversized notes are refused", async () => {
   await expect(create(" ", "\n")).rejects.toThrow("EMPTY_NOTE");
   await expect(create("T", "a".repeat(100_001))).rejects.toThrow("TOO_LONG");
   await create("", "body only");
+});
+
+test("indexing waits when one person makes too many changes, saving does not", async () => {
+  const { alice, bob, read, advance } = await setup();
+  const note = { title: "T", body: "B" };
+  const ids: Id<"notes">[] = [];
+  for (let i = 0; i < 61; i++)
+    ids.push(await alice.as.mutation(api.notes.createNote, note));
+  const bobs = await bob.as.mutation(api.notes.createNote, note);
+
+  await advance(11_000);
+  const waiting = async () =>
+    (await Promise.all(ids.map(read))).filter((n) => n?.indexStatus === "pending");
+  expect(await waiting()).toHaveLength(1);
+  expect(await read(bobs)).toMatchObject({ indexStatus: "ready" });
+
+  await advance(60_000);
+  expect(await waiting()).toHaveLength(0);
 });

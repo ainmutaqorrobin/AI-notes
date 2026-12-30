@@ -1,10 +1,8 @@
-/// <reference types="vite/client" />
-import { convexTest } from "convex-test";
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
 import { api, internal } from "../convex/_generated/api";
-import schema from "../convex/schema";
+import { rateLimiter } from "../convex/rateLimits";
+import { startBackend } from "./setup";
 
-const modules = import.meta.glob("../convex/**/*.*s");
 const details = { email: "ana@example.com", password: "correct-password" };
 let privateKey: string;
 
@@ -39,7 +37,7 @@ afterEach(() => {
 });
 
 function setup() {
-  const t = convexTest(schema, modules);
+  const t = startBackend();
   return (flow: "signIn" | "signUp", params = details) =>
     t.action(api.auth.signIn, {
       provider: "password",
@@ -112,7 +110,7 @@ async function setupReset() {
     return Response.json({ success: true, logId: "1" }, { status: 202 });
   });
 
-  const t = convexTest(schema, modules);
+  const t = startBackend();
   const send = async (params: Record<string, string>) =>
     (await t.action(api.auth.signIn, { provider: "password", params })).tokens ??
     null;
@@ -213,4 +211,23 @@ test("if the email cannot be sent, it says so and can be tried again", async () 
   expect(
     await t.mutation(internal.passwordReset.reserveEmail, { email: details.email })
   ).toBeNull();
+});
+
+test("only so many accounts can be created in an hour", async () => {
+  const send = setup();
+  for (let i = 0; i < 50; i++)
+    await send("signUp", { ...details, email: `person${i}@example.com` });
+  await expect(send("signUp")).rejects.toThrow("RateLimited");
+  // People who have an account are not affected.
+  expect(
+    (await send("signIn", { ...details, email: "person0@example.com" })).tokens
+  ).toBeTruthy();
+}, 30_000);
+
+test("at the shared limit, no reset emails are sent and nobody is revealed", async () => {
+  const { t, request, emails } = await setupReset();
+  await t.run((ctx) => rateLimiter.limit(ctx, "resetEmails", { count: 50 }));
+  await expect(request()).rejects.toThrow("RateLimited");
+  await expect(request("nobody@example.com")).rejects.toThrow("RateLimited");
+  expect(emails).toHaveLength(0);
 });

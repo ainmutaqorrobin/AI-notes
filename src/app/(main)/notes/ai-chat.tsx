@@ -3,7 +3,12 @@
 import ChatMessage from "@/components/chat-message";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { getMessageText, getProgressText, getSuggestions } from "@/lib/chat";
+import {
+  getMessageText,
+  getProblemText,
+  getProgressText,
+  getSuggestions,
+} from "@/lib/chat";
 import { cn } from "@/lib/utils";
 import { useChat } from "@ai-sdk/react";
 import { useAuthToken } from "@convex-dev/auth/react";
@@ -52,6 +57,7 @@ export function AIChat({
     stop,
     clearError,
     status,
+    error,
   } = useChat({
     transport: new DefaultChatTransport({
       api: `${convexSiteUrl}/api/chat`,
@@ -183,7 +189,7 @@ export function AIChat({
             <div role="alert">
               {status === "error" && (
                 <Problem
-                  message="The answer did not come through. Check your connection and try again."
+                  message={getProblemText(error)}
                   onRetry={askAgain}
                 />
               )}

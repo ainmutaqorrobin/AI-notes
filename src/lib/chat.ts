@@ -87,3 +87,10 @@ export function getSuggestions(notes: NoteSummary[]) {
     "Which tasks have I written down?",
   ].filter((question): question is string => Boolean(question));
 }
+
+/** Says why there is no answer. The server's refusals are in convex/http.ts. */
+export function getProblemText(error: Error | undefined) {
+  if (error?.message.includes("TOO_MANY_QUESTIONS"))
+    return "That is a lot of questions for now. Wait a few minutes, then try again.";
+  return "The answer did not come through. Check your connection and try again.";
+}

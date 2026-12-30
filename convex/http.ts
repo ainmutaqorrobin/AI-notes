@@ -16,6 +16,7 @@ import {
 import { openai } from "@ai-sdk/openai";
 import { z } from "zod";
 import { internal } from "./_generated/api";
+import { rateLimiter } from "./rateLimits";
 
 /** Change it with the OPENAI_CHAT_MODEL variable in the Convex dashboard. */
 const DEFAULT_CHAT_MODEL = "gpt-6-luna";
@@ -33,6 +34,19 @@ http.route({
     const userId = await getAuthUserId(ctx);
     if (!userId)
       return Response.json({ error: "Unauthorized" }, { status: 401 });
+
+    const own = await rateLimiter.limit(ctx, "questionsPerUser", {
+      key: userId,
+    });
+    const isAllowed = own.ok && (await rateLimiter.limit(ctx, "questions")).ok;
+    if (!isAllowed) {
+      console.warn("Chat refused: too many questions", { userId, shared: own.ok });
+      // Without this header, the browser hides the reply from the page.
+      return new Response("TOO_MANY_QUESTIONS", {
+        status: 429,
+        headers: { "Access-Control-Allow-Origin": "*" },
+      });
+    }
 
     const { messages }: { messages: UIMessage[] } = await req.json();
 

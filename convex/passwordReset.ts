@@ -1,5 +1,6 @@
 import { v } from "convex/values";
 import { internalMutation } from "./_generated/server";
+import { rateLimiter } from "./rateLimits";
 
 const MINUTE = 60_000;
 const DAY = 24 * 60 * MINUTE;
@@ -14,6 +15,10 @@ export const reserveEmail = internalMutation({
   args: { email: v.string() },
   returns: v.union(v.id("resetEmails"), v.null()),
   handler: async (ctx, { email }) => {
+    // Checked before looking for the account, so that the error does not reveal
+    // whether there is one.
+    await rateLimiter.check(ctx, "resetEmails", { throws: true });
+
     const account = await ctx.db
       .query("authAccounts")
       .withIndex("providerAndAccountId", (q) =>
@@ -35,6 +40,7 @@ export const reserveEmail = internalMutation({
     if (recent.length >= MAX_EMAILS_PER_DAY) return null;
     if (recent.some((sentAt) => sentAt > now - MINUTE)) return null;
 
+    await rateLimiter.limit(ctx, "resetEmails");
     return await ctx.db.insert("resetEmails", { email, sentAt: now });
   },
 });
