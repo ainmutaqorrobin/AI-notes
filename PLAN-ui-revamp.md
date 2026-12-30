@@ -1,6 +1,6 @@
 # Plan: AI Notes revamp
 
-Status: steps 1 and 2 were released on 30 December 2026. Steps 3 to 6 are on the local branches `revamp/design-base`, `revamp/notes-screen`, `revamp/chat-panel` and `revamp/home-signin`, each built on the one before. Release them together.
+Status: all six steps were released on 30 December 2026. Password reset was added afterwards.
 
 ## Goal
 
@@ -147,7 +147,7 @@ The revamp is finished when a note is visible without scrolling on a 390 x 844 p
 
 ## Not included
 
-Folders, tags, sharing, rich text or Markdown editing, saved chat history, password reset, and offline use.
+Folders, tags, sharing, rich text or Markdown editing, saved chat history, and offline use.
 
 ## Deployment
 

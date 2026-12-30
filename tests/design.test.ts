@@ -33,7 +33,7 @@ function luminance(l: number, c: number, h: number) {
   );
 }
 
-const surfaces = ["background", "card", "popover", "muted"];
+const surfaces = ["background", "card", "popover", "muted", "backdrop"];
 const textPairs = [
   ...["foreground", "muted-foreground", "primary", "destructive"].flatMap(
     (text) => surfaces.map((surface) => [text, surface])

@@ -22,6 +22,12 @@ const schema = defineSchema({
     deletedAt: v.optional(v.number()),
   }).index("by_userId", ["userId"]),
 
+  // Password reset emails of the last day, to limit how many are sent.
+  resetEmails: defineTable({
+    email: v.string(),
+    sentAt: v.number(),
+  }).index("by_email", ["email"]),
+
   noteEmbeddings: defineTable({
     content: v.string(),
     embedding: v.array(v.float64()),
