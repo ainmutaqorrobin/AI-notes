@@ -79,22 +79,22 @@ test("other failures are still errors", async () => {
   );
 });
 
-/** Like setup, with an account, and with Brevo replaced by a list of emails. */
+/** Like setup, with an account, and with send-jer replaced by a list of emails. */
 async function setupReset() {
-  vi.stubEnv("BREVO_API_KEY", "key");
-  vi.stubEnv("EMAIL_FROM", "notes@example.com");
+  vi.stubEnv("SEND_JER_TOKEN", "token");
   vi.spyOn(console, "error").mockImplementation(() => {});
   const emails: { to: string; text: string; code: string }[] = [];
-  const brevo = { isDown: false };
+  const mailer = { isDown: false };
   vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
-    expect(url).toBe("https://api.brevo.com/v3/smtp/email");
-    if (brevo.isDown)
-      return Response.json({ code: "unauthorized" }, { status: 401 });
-    const body = JSON.parse(init.body as string);
-    const text: string = body.textContent;
+    expect(url).toBe("https://send-jer.adlee.my/webhook/send-email");
+    expect(new Headers(init.headers).get("x-api-key")).toBe("token");
+    if (mailer.isDown) return new Response("unauthorized", { status: 401 });
+    const { to, subject, body: text } = JSON.parse(init.body as string);
+    // send-jer keeps the subject in its log, so the code must not be in it.
+    expect(subject).not.toMatch(/\d/);
     const code = text.match(/\d{4} \d{4}/)![0].replace(" ", "");
-    emails.push({ to: body.to[0].email, text, code });
-    return Response.json({ messageId: "1" }, { status: 201 });
+    emails.push({ to, text, code });
+    return Response.json({ success: true, logId: "1" }, { status: 202 });
   });
 
   const t = convexTest(schema, modules);
@@ -111,7 +111,7 @@ async function setupReset() {
       code,
       ...more,
     });
-  return { t, send, request, reset, emails, brevo };
+  return { t, send, request, reset, emails, mailer };
 }
 
 const wrongCode = (code: string) => (code === "00000000" ? "00000001" : "00000000");
@@ -189,10 +189,10 @@ test("one code a minute and five a day are sent", async () => {
 });
 
 test("if the email cannot be sent, it says so and can be tried again", async () => {
-  const { t, request, emails, brevo } = await setupReset();
-  brevo.isDown = true;
-  await expect(request()).rejects.toThrow("Email refused: 401 unauthorized");
-  brevo.isDown = false;
+  const { t, request, emails, mailer } = await setupReset();
+  mailer.isDown = true;
+  await expect(request()).rejects.toThrow("Email refused: 401");
+  mailer.isDown = false;
   await request();
   expect(emails).toHaveLength(1);
   expect(

@@ -18,7 +18,7 @@ A notes app that saves as you type and answers questions from your own notes.
 | Next.js 15, React 19 | The website |
 | Convex | Database, sign-in and server functions |
 | OpenAI, through the AI SDK 7 | Answers, and the search index behind them |
-| Brevo | Password reset emails |
+| send-jer | Password reset emails |
 | Tailwind CSS 4, Radix UI | Styles, buttons and menus |
 
 When a note changes, it is saved first and indexed for the AI about 10 seconds later. If OpenAI is down, notes still save.
@@ -52,14 +52,15 @@ You need Node.js 22 and an OpenAI API key.
    npm run dev
    ```
 
-Password reset needs a free [Brevo](https://www.brevo.com) account. Verify the address you want to send from, create an API key, then set both in Convex. Without them, everything else works, but no reset code can be sent.
+Password reset emails go through [send-jer](https://send-jer.adlee.my/app/). Create an account there and wait for its admin to approve it. Then generate a token secret and set it in Convex. Without it, everything else works, but no reset code can be sent.
 
 ```bash
-npx convex env set BREVO_API_KEY your-key
-npx convex env set EMAIL_FROM you@example.com
+npx convex env set SEND_JER_TOKEN your-token-secret
 ```
 
-The live site has its own settings. Add `--prod` to set them there.
+The live site has its own settings. Add `--prod` to set them there. Use a separate token for it.
+
+The address that emails come from is part of the token's SMTP settings in send-jer. It tries each email once, so if a code never arrives, look at Email logs there for the reason.
 
 To use a different chat model, set `OPENAI_CHAT_MODEL` in Convex. The default is `gpt-6-luna`.
 
