@@ -1,6 +1,6 @@
 # Plan: AI Notes revamp
 
-Status: steps 1 and 2 were released on 30 December 2026. Step 3 is on the local branch `revamp/design-base`.
+Status: steps 1 and 2 were released on 30 December 2026. Step 3 is on the local branch `revamp/design-base` and step 4 on `revamp/notes-screen`, which builds on it. Release them together.
 
 ## Goal
 

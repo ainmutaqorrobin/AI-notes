@@ -12,7 +12,6 @@ import {
   Expand,
   Minimize,
   Send,
-  Sparkles,
   Trash,
   X,
 } from "lucide-react";
@@ -37,26 +36,12 @@ const initialMessages: UIMessage[] = [
   },
 ];
 
-export function AIChatButton() {
-  const [chatOpen, setChatOpen] = useState(false);
-
-  return (
-    <>
-      <Button onClick={() => setChatOpen(true)} variant="outline" size="lg">
-        <Sparkles className="size-4" />
-        Ask AI
-      </Button>
-      <AIChatBox open={chatOpen} onClose={() => setChatOpen(false)} />
-    </>
-  );
-}
-
-interface AIChatBoxProps {
+interface AIChatProps {
   open: boolean;
   onClose: () => void;
 }
 
-function AIChatBox({ open, onClose }: AIChatBoxProps) {
+export function AIChat({ open, onClose }: AIChatProps) {
   const [input, setInput] = useState("");
   const [isExpanded, setIsExpanded] = useState(false);
   const token = useAuthToken();
@@ -191,6 +176,7 @@ function AIChatBox({ open, onClose }: AIChatBoxProps) {
                 size="icon"
                 onClick={onClose}
                 className="text-muted-foreground"
+                aria-label="Close"
               >
                 <X className="size-4" />
               </Button>
@@ -232,6 +218,7 @@ function AIChatBox({ open, onClose }: AIChatBoxProps) {
               size="icon"
               disabled={!input.trim() || isProcessing}
               className="self-end"
+              aria-label="Send"
             >
               <Send className="size-4" />
             </Button>
