@@ -86,16 +86,16 @@ test("several quick edits are indexed once, with the last text", async () => {
   expect(await indexed()).toEqual(["T\n\n3"]);
 });
 
-test("the older create action still saves when OpenAI is down", async () => {
+test("a new note is saved when OpenAI is down", async () => {
   vi.mocked(generateEmbeddings).mockRejectedValue(new Error("no credit"));
   const { alice, read, advance } = await setup();
-  const id = await alice.as.action(api.notesActions.createNote, {
+  const id = await alice.as.mutation(api.notes.createNote, {
     title: "T",
     body: "B",
   });
   expect(await read(id)).toMatchObject({ body: "B", indexStatus: "pending" });
 
-  await advance(1);
+  await advance(11_000);
   expect(await read(id)).toMatchObject({ indexAttempt: 2 });
   await advance(16_000);
   await advance(61_000);
