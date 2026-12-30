@@ -1,7 +1,7 @@
 /// <reference types="vite/client" />
 import { convexTest } from "convex-test";
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
-import { api } from "../convex/_generated/api";
+import { api, internal } from "../convex/_generated/api";
 import schema from "../convex/schema";
 
 const modules = import.meta.glob("../convex/**/*.*s");
@@ -32,7 +32,11 @@ beforeEach(() => {
   vi.stubEnv("SITE_URL", "https://example.com");
 });
 
-afterEach(() => vi.unstubAllEnvs());
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+  vi.useRealTimers();
+});
 
 function setup() {
   const t = convexTest(schema, modules);
@@ -73,4 +77,125 @@ test("other failures are still errors", async () => {
   await expect(send("signUp", { ...details, password: "short" })).rejects.toThrow(
     "Invalid password"
   );
+});
+
+/** Like setup, with an account, and with Brevo replaced by a list of emails. */
+async function setupReset() {
+  vi.stubEnv("BREVO_API_KEY", "key");
+  vi.stubEnv("EMAIL_FROM", "notes@example.com");
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  const emails: { to: string; text: string; code: string }[] = [];
+  const brevo = { isDown: false };
+  vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
+    expect(url).toBe("https://api.brevo.com/v3/smtp/email");
+    if (brevo.isDown)
+      return Response.json({ code: "unauthorized" }, { status: 401 });
+    const body = JSON.parse(init.body as string);
+    const text: string = body.textContent;
+    const code = text.match(/\d{4} \d{4}/)![0].replace(" ", "");
+    emails.push({ to: body.to[0].email, text, code });
+    return Response.json({ messageId: "1" }, { status: 201 });
+  });
+
+  const t = convexTest(schema, modules);
+  const send = async (params: Record<string, string>) =>
+    (await t.action(api.auth.signIn, { provider: "password", params })).tokens ??
+    null;
+  await send({ ...details, flow: "signUp" });
+  const request = (email = details.email) => send({ flow: "reset", email });
+  const reset = (code: string, more: Record<string, string> = {}) =>
+    send({
+      flow: "reset-verification",
+      email: details.email,
+      newPassword: "brand-new-password",
+      code,
+      ...more,
+    });
+  return { t, send, request, reset, emails, brevo };
+}
+
+const wrongCode = (code: string) => (code === "00000000" ? "00000001" : "00000000");
+
+test("a reset code sets a new password and signs out other devices", async () => {
+  const { t, send, request, reset, emails } = await setupReset();
+  expect(await request()).toBeNull();
+  expect(emails).toHaveLength(1);
+  expect(emails[0].to).toBe(details.email);
+
+  expect(await reset(emails[0].code)).toBeTruthy();
+  const sessions = await t.run((ctx) => ctx.db.query("authSessions").collect());
+  expect(sessions).toHaveLength(1);
+  expect(await send({ ...details, flow: "signIn" })).toBeNull();
+  expect(
+    await send({ ...details, flow: "signIn", password: "brand-new-password" })
+  ).toBeTruthy();
+
+  // It works only once.
+  expect(await reset(emails[0].code)).toBeNull();
+});
+
+test("an unknown email gets the same reply and no email", async () => {
+  const { request, emails } = await setupReset();
+  expect(await request("nobody@example.com")).toBeNull();
+  expect(emails).toHaveLength(0);
+});
+
+test("a wrong, old or someone else's code is refused", async () => {
+  const { send, request, reset, emails } = await setupReset();
+  await send({ ...details, email: "bo@example.com", flow: "signUp" });
+  await request();
+  const { code } = emails[0];
+  expect(await reset(wrongCode(code))).toBeNull();
+  expect(await reset(code, { email: "bo@example.com" })).toBeNull();
+
+  vi.useFakeTimers({ now: Date.now() + 16 * 60_000, toFake: ["Date"] });
+  expect(await reset(code)).toBeNull();
+  expect(await send({ ...details, flow: "signIn" })).toBeTruthy();
+});
+
+test("guessing codes is limited, and needs the email", async () => {
+  const { send, request, reset, emails } = await setupReset();
+  await request();
+  const { code } = emails[0];
+  await expect(
+    send({ flow: "reset-verification", code, newPassword: "brand-new-password" })
+  ).rejects.toThrow("Missing email");
+  for (let i = 0; i < 10; i++) await reset(wrongCode(code));
+  expect(await reset(code)).toBeNull();
+});
+
+test("asking for a code cannot be used to sign in with one", async () => {
+  const { send, request, emails } = await setupReset();
+  await request();
+  const { code } = emails[0];
+  expect(await send({ flow: "reset", email: details.email, code })).toBeNull();
+});
+
+test("one code a minute and five a day are sent", async () => {
+  const { request, emails } = await setupReset();
+  await request();
+  await request();
+  expect(emails).toHaveLength(1);
+  const start = Date.now();
+  vi.useFakeTimers({ now: start, toFake: ["Date"] });
+  for (let i = 1; i <= 8; i++) {
+    vi.setSystemTime(start + i * 61_000);
+    await request();
+  }
+  expect(emails).toHaveLength(5);
+  vi.setSystemTime(start + 25 * 3_600_000);
+  await request();
+  expect(emails).toHaveLength(6);
+});
+
+test("if the email cannot be sent, it says so and can be tried again", async () => {
+  const { t, request, emails, brevo } = await setupReset();
+  brevo.isDown = true;
+  await expect(request()).rejects.toThrow("Email refused: 401 unauthorized");
+  brevo.isDown = false;
+  await request();
+  expect(emails).toHaveLength(1);
+  expect(
+    await t.mutation(internal.passwordReset.reserveEmail, { email: details.email })
+  ).toBeNull();
 });

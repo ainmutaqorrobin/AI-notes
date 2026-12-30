@@ -19,6 +19,8 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { AuthFormValues, signinSchema } from "../schema";
+import { FormProblem } from "./form-problem";
+import { ResetForm } from "./reset-form";
 
 type Flow = "signIn" | "signUp";
 
@@ -49,6 +51,7 @@ interface SigninFormProps {
 export function SigninForm({ startWithCreate, nextPage }: SigninFormProps) {
   const [flow, setFlow] = useState<Flow>(startWithCreate ? "signUp" : "signIn");
   const [isBusy, setIsBusy] = useState(false);
+  const [isResetting, setIsResetting] = useState(false);
   const { signIn } = useAuthActions();
   const router = useRouter();
   const text = copy[flow];
@@ -57,7 +60,6 @@ export function SigninForm({ startWithCreate, nextPage }: SigninFormProps) {
     resolver: zodResolver(signinSchema),
     defaultValues: { email: "", password: "" },
   });
-  const problem = form.formState.errors.root?.message;
 
   async function onSubmit(values: AuthFormValues) {
     setIsBusy(true);
@@ -78,6 +80,15 @@ export function SigninForm({ startWithCreate, nextPage }: SigninFormProps) {
     }
     setIsBusy(false);
   }
+
+  if (isResetting)
+    return (
+      <ResetForm
+        startEmail={form.getValues("email")}
+        nextPage={nextPage}
+        onBack={() => setIsResetting(false)}
+      />
+    );
 
   return (
     <>
@@ -143,8 +154,7 @@ export function SigninForm({ startWithCreate, nextPage }: SigninFormProps) {
                 </FormControl>
                 {flow === "signUp" && (
                   <FormDescription>
-                    At least 8 characters. It can&apos;t be reset yet, so keep it
-                    somewhere safe.
+                    At least 8 characters.
                   </FormDescription>
                 )}
                 <FormMessage />
@@ -152,19 +162,27 @@ export function SigninForm({ startWithCreate, nextPage }: SigninFormProps) {
             )}
           />
 
-          <div role="alert">
-            {problem && (
-              <p className="rounded-md border border-destructive px-4 py-3 text-destructive">
-                {problem}
-              </p>
-            )}
-          </div>
+          <FormProblem message={form.formState.errors.root?.message} />
 
           <Button size="lg" className="w-full sm:w-auto" disabled={isBusy}>
             {isBusy ? text.busy : text.submit}
           </Button>
         </form>
       </Form>
+
+      {flow === "signIn" && (
+        <Button
+          variant="link"
+          className="mt-4 px-0 touch:px-0"
+          disabled={isBusy}
+          onClick={() => {
+            form.clearErrors();
+            setIsResetting(true);
+          }}
+        >
+          Forgot your password?
+        </Button>
+      )}
     </>
   );
 }

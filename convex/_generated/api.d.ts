@@ -14,9 +14,11 @@ import type {
   FunctionReference,
 } from "convex/server";
 import type * as auth from "../auth.js";
+import type * as email from "../email.js";
 import type * as http from "../http.js";
 import type * as notes from "../notes.js";
 import type * as notesActions from "../notesActions.js";
+import type * as passwordReset from "../passwordReset.js";
 
 /**
  * A utility for referencing Convex functions in your app's API.
@@ -28,9 +30,11 @@ import type * as notesActions from "../notesActions.js";
  */
 declare const fullApi: ApiFromModules<{
   auth: typeof auth;
+  email: typeof email;
   http: typeof http;
   notes: typeof notes;
   notesActions: typeof notesActions;
+  passwordReset: typeof passwordReset;
 }>;
 export declare const api: FilterApi<
   typeof fullApi,
