@@ -18,7 +18,7 @@ import { z } from "zod";
 import { internal } from "./_generated/api";
 
 /** Change it with the OPENAI_CHAT_MODEL variable in the Convex dashboard. */
-const DEFAULT_CHAT_MODEL = "gpt-4.1-mini";
+const DEFAULT_CHAT_MODEL = "gpt-6-luna";
 /** One step to search, one to refine the search, one to answer. */
 const MAX_STEPS = 3;
 
@@ -85,9 +85,12 @@ http.route({
     });
 
     return createUIMessageStreamResponse({
-      stream: toUIMessageStream({ stream: result.stream }).pipeThrough(
-        failOnEmptyReply(modelName)
-      ),
+      stream: toUIMessageStream({
+        stream: result.stream,
+        // The browser sends its messages back with the next question. OpenAI
+        // refuses reasoning whose reply was cut off, so keep it out of them.
+        sendReasoning: false,
+      }).pipeThrough(failOnEmptyReply(modelName)),
       headers: new Headers({
         "Access-Control-Allow-Origin": "*",
         Vary: "origin",

@@ -160,7 +160,7 @@ test("searches the notes, then answers from them", async () => {
 
   expect(requests).toHaveLength(2);
   expect(requests[0]).toMatchObject({
-    model: "gpt-4.1-mini",
+    model: "gpt-6-luna",
     stream: true,
     tools: [
       {
@@ -178,11 +178,32 @@ test("searches the notes, then answers from them", async () => {
 });
 
 test("uses the configured model and adds no settings of its own", async () => {
-  vi.stubEnv("OPENAI_CHAT_MODEL", "gpt-6-luna");
+  vi.stubEnv("OPENAI_CHAT_MODEL", "another-model");
   const { requests } = await ask([sse(textReply("Hi"))]);
-  expect(requests[0].model).toBe("gpt-6-luna");
+  expect(requests[0].model).toBe("another-model");
   expect(requests[0]).not.toHaveProperty("temperature");
   expect(requests[0]).not.toHaveProperty("top_p");
+});
+
+test("reasoning is kept between steps but not sent to the browser", async () => {
+  const item = { type: "reasoning", id: "rs_1", encrypted_content: null };
+  const [first, ...rest] = searchReply();
+  const { chunks, raw, requests } = await ask([
+    sse([
+      first,
+      { type: "response.output_item.added", output_index: 0, item },
+      {
+        type: "response.output_item.done",
+        output_index: 0,
+        item: { ...item, summary: [] },
+      },
+      ...rest,
+    ]),
+    sse(textReply("It is pink.")),
+  ]);
+  expect(text(chunks)).toBe("It is pink.");
+  expect(JSON.stringify(requests[1].input)).toContain("rs_1");
+  expect(raw).not.toContain("rs_1");
 });
 
 test("stops after three steps, even if the model keeps searching", async () => {

@@ -5,7 +5,7 @@ Status: approved. Steps 1 and 2 are written on local branches and tested on a te
 - Step 1: `revamp/notes-backend`
 - Step 2: `revamp/ai-sdk-upgrade`, which builds on step 1 and must be merged after it
 
-**Deadline: OpenAI shuts down the current chat model, `gpt-4.1-mini`, on 14 January 2027.** After that, chat stops working unless the model is changed. OpenAI recommends `gpt-6-luna`. After step 2 is live, this is one setting: `OPENAI_CHAT_MODEL` in the Convex dashboard.
+**Deadline: OpenAI shuts down the live chat model, `gpt-4.1-mini`, on 14 January 2027.** Step 2 changes the default to `gpt-6-luna`, so steps 1 and 2 must be live before then or chat stops working. `OPENAI_CHAT_MODEL` in the Convex dashboard overrides the default.
 
 ## Goal
 
