@@ -40,7 +40,6 @@ http.route({
             query: z.string().describe("The user's query"),
           }),
           execute: async ({ query }) => {
-            console.log("findRelatedNotes query:", query);
             const relatedNotes = await ctx.runAction(
               internal.notesActions.findRelatedNotes,
               {

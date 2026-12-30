@@ -9,6 +9,17 @@ const schema = defineSchema({
     title: v.string(),
     body: v.string(),
     userId: v.id("users"),
+
+    // Notes created before these fields existed do not have them, so they must
+    // stay optional. Such a note counts as revision 0 and already indexed.
+    updatedAt: v.optional(v.number()),
+    revision: v.optional(v.number()),
+    indexStatus: v.optional(
+      v.union(v.literal("pending"), v.literal("ready"), v.literal("failed"))
+    ),
+    indexAttempt: v.optional(v.number()),
+    // Set while a deleted note can still be restored.
+    deletedAt: v.optional(v.number()),
   }).index("by_userId", ["userId"]),
 
   noteEmbeddings: defineTable({
