@@ -1,6 +1,11 @@
 # Plan: AI Notes revamp
 
-Status: approved. Step 1 is written on the local branch `revamp/notes-backend` and passes its automated tests. It still needs a real test on the Convex development backend.
+Status: approved. Steps 1 and 2 are written on local branches and tested on a temporary local Convex backend with a stand-in for OpenAI. Neither has been tested with real OpenAI calls yet.
+
+- Step 1: `revamp/notes-backend`
+- Step 2: `revamp/ai-sdk-upgrade`, which builds on step 1 and must be merged after it
+
+**Deadline: OpenAI shuts down the current chat model, `gpt-4.1-mini`, on 14 January 2027.** After that, chat stops working unless the model is changed. OpenAI recommends `gpt-6-luna`. After step 2 is live, this is one setting: `OPENAI_CHAT_MODEL` in the Convex dashboard.
 
 ## Goal
 
@@ -79,7 +84,7 @@ Each step is one branch and one pull request. The app works after every step.
 
 - Move from `5.0.0-alpha.12` to the current stable version (7.1.23 when checked on 30 December 2026).
 - This is a breaking change. Tool definitions, the limit on tool steps and the format of streamed messages all change.
-- The new version needs Node 22 or later and a newer `zod`. Check the Node version in both Convex and the web host first.
+- The new version needs Node 22 or later and a newer `zod`. Convex uses Node 24 by default. Check that Vercel is set to 22 or later before merging.
 - Put the chat model name in configuration and log it. Treat an empty reply as an error.
 - The chat should look the same after this step.
 
@@ -146,7 +151,7 @@ The revamp is finished when a note is visible without scrolling on a 390 x 844 p
 
 ## Not included
 
-Folders, tags, sharing, rich text or Markdown editing, saved chat history, password reset, offline use, and changing the AI model.
+Folders, tags, sharing, rich text or Markdown editing, saved chat history, password reset, and offline use.
 
 ## Deployment
 
