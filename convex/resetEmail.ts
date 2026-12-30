@@ -5,6 +5,10 @@
  * are written on each element. The <style> block is only for dark mode: apps
  * that skip it show the light version. The colours copy globals.css.
  *
+ * Email cannot run a copy button. Instead, the gap in the code is only padding,
+ * so a double-click or long press selects all 8 digits. Where user-select works,
+ * one click does.
+ *
  * There are no pictures and no links, so nothing is blocked or looks like a
  * trap. The subject has no code in it, because send-jer keeps subjects in a log.
  */
@@ -37,7 +41,7 @@ export function resetEmail(code: string, minutes: number) {
 <p class="main" style="margin:0 0 24px;font-size:16px;line-height:24px;font-weight:600;color:#1c1f25">AI Notes</p>
 <h1 class="main" style="margin:0 0 8px;font-size:24px;line-height:32px;font-weight:700;color:#1c1f25">Your reset code</h1>
 <p class="main" style="margin:0 0 20px;font-size:16px;line-height:24px;color:#1c1f25">Enter it in AI Notes to choose a new password.</p>
-<p class="code main" style="margin:0 0 20px;padding:20px 8px;background:#e1eafd;border-radius:10px;font-size:36px;line-height:44px;font-weight:700;letter-spacing:2px;text-align:center;white-space:nowrap;color:#1c1f25">${code.slice(0, 4)} ${code.slice(4)}</p>
+<p class="code main" style="margin:0 0 20px;padding:20px 8px;background:#e1eafd;border-radius:10px;font-size:36px;line-height:44px;font-weight:700;letter-spacing:2px;text-align:center;white-space:nowrap;-webkit-user-select:all;user-select:all;color:#1c1f25">${code.slice(0, 4)}<span style="padding-left:12px">${code.slice(4)}</span></p>
 <p class="main" style="margin:0 0 20px;font-size:16px;line-height:24px;color:#1c1f25">It works once, for ${minutes} minutes. Do not share it with anyone.</p>
 <p class="quiet" style="margin:0;font-size:14px;line-height:21px;color:#575b63">If you did not ask for this, you can ignore this email. Your password has not changed.</p>
 </td></tr>

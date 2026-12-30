@@ -93,7 +93,7 @@ async function setupReset() {
     // send-jer keeps the subject in its log, so the code must not be in it.
     expect(subject).not.toMatch(/\d/);
     expect(isHTML).toBe(true);
-    const code = body.match(/\d{4} \d{4}/)![0].replace(" ", "");
+    const code = body.match(/>(\d{4})<span[^>]*>(\d{4})</)!.slice(1).join("");
     emails.push({ to, code });
     return Response.json({ success: true, logId: "1" }, { status: 202 });
   });

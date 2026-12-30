@@ -10,7 +10,7 @@ const password = z.string().min(8, {
 export const signinSchema = z.object({ email, password });
 export const emailSchema = z.object({ email });
 export const newPasswordSchema = z.object({
-  // The email shows the code with a space in the middle.
+  // The email shows the code with a gap in the middle, so people may type one.
   code: z
     .string()
     .transform((code) => code.replace(/\D/g, ""))
