@@ -75,7 +75,7 @@ export function SigninForm({ startWithCreate, nextPage }: SigninFormProps) {
       console.error("Sign-in failed", error);
       form.setError("root", {
         message:
-          "Something went wrong. Check your connection, wait a minute and try again.",
+          "Something went wrong, or there were too many tries. Check your connection, then try again in a few minutes.",
       });
     }
     setIsBusy(false);

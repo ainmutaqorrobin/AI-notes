@@ -72,6 +72,20 @@ test("an email that has an account cannot be used again", async () => {
   });
 });
 
+test("password guesses are limited, also through creating an account", async () => {
+  for (const flow of ["signIn", "signUp"] as const) {
+    const send = setup();
+    await send("signUp");
+    for (let i = 0; i < 10; i++)
+      expect(await send(flow, { ...details, password: `wrong-password-${i}` })).toEqual({
+        tokens: null,
+      });
+    // Now even the right password is refused, on both paths.
+    await expect(send("signIn")).rejects.toThrow("TooManyFailedAttempts");
+    await expect(send("signUp")).rejects.toThrow("too many failed attempts");
+  }
+});
+
 test("other failures are still errors", async () => {
   const send = setup();
   await expect(send("signUp", { ...details, password: "short" })).rejects.toThrow(
