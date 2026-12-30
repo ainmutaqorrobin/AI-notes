@@ -49,32 +49,6 @@ function checkLength(title: string, body: string) {
     });
 }
 
-async function insertPendingNote(
-  ctx: MutationCtx,
-  note: { title: string; body: string; userId: Id<"users"> },
-  indexDelayMs: number
-) {
-  if (!note.title.trim() && !note.body.trim())
-    throw new ConvexError({ code: "EMPTY_NOTE" });
-  checkLength(note.title, note.body);
-
-  const noteId = await ctx.db.insert("notes", {
-    title: note.title,
-    body: note.body,
-    userId: note.userId,
-    updatedAt: Date.now(),
-    revision: 1,
-    indexStatus: "pending",
-    indexAttempt: 1,
-  });
-  await ctx.scheduler.runAfter(indexDelayMs, internal.notes.startIndexing, {
-    noteId,
-    revision: 1,
-    attempt: 1,
-  });
-  return noteId;
-}
-
 export const getUserNotes = query({
   args: {},
   handler: async (ctx) => {
@@ -95,15 +69,25 @@ export const createNote = mutation({
   returns: v.id("notes"),
   handler: async (ctx, args) => {
     const userId = await requireUserId(ctx);
-    return await insertPendingNote(ctx, { ...args, userId }, INDEX_DELAY_MS);
-  },
-});
+    if (!args.title.trim() && !args.body.trim())
+      throw new ConvexError({ code: "EMPTY_NOTE" });
+    checkLength(args.title, args.body);
 
-/** Used by the older create action, which sends a finished note. */
-export const insertNote = internalMutation({
-  args: { title: v.string(), body: v.string(), userId: v.id("users") },
-  returns: v.id("notes"),
-  handler: async (ctx, args) => await insertPendingNote(ctx, args, 0),
+    const noteId = await ctx.db.insert("notes", {
+      ...args,
+      userId,
+      updatedAt: Date.now(),
+      revision: 1,
+      indexStatus: "pending",
+      indexAttempt: 1,
+    });
+    await ctx.scheduler.runAfter(INDEX_DELAY_MS, internal.notes.startIndexing, {
+      noteId,
+      revision: 1,
+      attempt: 1,
+    });
+    return noteId;
+  },
 });
 
 /**

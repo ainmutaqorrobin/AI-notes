@@ -1,36 +1,10 @@
 "use node";
 
-import { action, internalAction } from "./_generated/server";
+import { internalAction } from "./_generated/server";
 import { generateEmbedding, generateEmbeddings } from "../src/lib/embeddings";
-import { getAuthUserId } from "@convex-dev/auth/server";
 import { internal } from "./_generated/api";
-import { Doc, Id } from "./_generated/dataModel";
+import { Doc } from "./_generated/dataModel";
 import { v } from "convex/values";
-
-/**
- * Older way to create a note, kept for screens that still call it. New code
- * should use the `notes.createNote` mutation.
- *
- * The note is saved first and indexed in the background, so an OpenAI outage
- * cannot stop it from being saved.
- */
-export const createNote = action({
-  args: {
-    title: v.string(),
-    body: v.string(),
-  },
-  returns: v.id("notes"),
-  handler: async (ctx, args): Promise<Id<"notes">> => {
-    const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("User must be logged in to create a note");
-
-    return await ctx.runMutation(internal.notes.insertNote, {
-      title: args.title,
-      body: args.body,
-      userId,
-    });
-  },
-});
 
 /** Runs one indexing attempt. Retries are handled by `notes.failIndexing`. */
 export const indexNote = internalAction({

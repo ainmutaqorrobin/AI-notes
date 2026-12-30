@@ -1,6 +1,6 @@
 # Plan: AI Notes revamp
 
-Status: all six steps were released on 30 December 2026. Password reset was added afterwards.
+Status: all six steps were released on 30 December 2026. Password reset was added afterwards. This is kept as a record; [Architecture](architecture.md) describes the app as it is now.
 
 ## Goal
 
