@@ -1,6 +1,6 @@
 # Plan: AI Notes revamp
 
-Status: steps 1 and 2 were released on 30 December 2026. Steps 3, 4 and 5 are on the local branches `revamp/design-base`, `revamp/notes-screen` and `revamp/chat-panel`, each built on the one before. Release them together.
+Status: steps 1 and 2 were released on 30 December 2026. Steps 3 to 6 are on the local branches `revamp/design-base`, `revamp/notes-screen`, `revamp/chat-panel` and `revamp/home-signin`, each built on the one before. Release them together.
 
 ## Goal
 
@@ -87,7 +87,7 @@ Each step is one branch and one pull request. The app works after every step.
 
 - Replace the colours with neutral tokens, plus one accent and one danger colour. All text must reach at least 4.5:1 contrast in both themes.
 - Use three corner sizes, one shadow for floating items, and one font. Remove the glass effect, gradients, grid background and small uppercase labels.
-- Restyle the existing buttons, inputs, dialogs and menus. Main controls are 44px.
+- Restyle the existing buttons, inputs, dialogs and menus. Buttons and fields are 36px tall with a mouse, and 40px on phones and touch screens, where the area to tap is 44px.
 - Make the theme work on every page, including pop-up messages.
 
 ### Step 4: Notes screen
@@ -123,7 +123,8 @@ There is no public retry button, because each retry spends OpenAI credit. Editin
 
 - Build the home and sign-in screens described above.
 - Restyle the error page and add a "page not found" page.
-- Remove unused styles and the old create function. Update the README.
+- Remove unused styles. Update the README.
+- **After the release:** remove the old create function, `notesActions.createNote`. Browser tabs that are still open on the old site use it.
 
 ## Checks in every step
 

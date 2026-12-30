@@ -2,10 +2,10 @@ import { z } from "zod";
 
 export const signinSchema = z.object({
   email: z.string().email({
-    message: "Please enter a valid email address.",
+    message: "Enter an email address, like you@example.com.",
   }),
   password: z.string().min(8, {
-    message: "Password must be at least 8 characters long.",
+    message: "Use at least 8 characters.",
   }),
 });
 

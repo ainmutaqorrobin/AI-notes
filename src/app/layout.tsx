@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     default: "AI Notes",
   },
   description:
-    "A premium AI-assisted notes workspace for professionals, built with Convex and the Vercel AI SDK.",
+    "Notes that save as you type, and answer questions from what you wrote.",
 };
 
 export default function RootLayout({
