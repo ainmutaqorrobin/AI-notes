@@ -1,3 +1,8 @@
+// Email apps can only load a picture from a public address, so this is the live
+// site even in development. The file is public/email-logo.png, at three times
+// the size it is shown.
+const LOGO = "https://ai-notes-vert.vercel.app/email-logo.png";
+
 /**
  * The email with a password reset code.
  *
@@ -9,8 +14,8 @@
  * so a double-click or long press selects all 8 digits. Where user-select works,
  * one click does.
  *
- * There are no pictures and no links, so nothing is blocked or looks like a
- * trap. The subject has no code in it, because send-jer keeps subjects in a log.
+ * There are no links, so it does not look like a trap. If the logo is blocked,
+ * nothing is lost, because the name is beside it. The subject has no code in it, because send-jer keeps subjects in a log.
  */
 export function resetEmail(code: string, minutes: number) {
   const font = "font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
@@ -38,7 +43,7 @@ export function resetEmail(code: string, minutes: number) {
 <tr><td align="center" style="padding:32px 16px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:480px">
 <tr><td class="card" style="padding:28px 24px;background:#ffffff;border:1px solid #dcdee2;border-radius:16px;${font}">
-<p class="main" style="margin:0 0 24px;font-size:16px;line-height:24px;font-weight:600;color:#1c1f25">AI Notes</p>
+<p class="main" style="margin:0 0 24px;font-size:16px;line-height:28px;font-weight:600;color:#1c1f25"><img src="${LOGO}" alt="" width="28" height="28" style="margin-right:8px;border:0;vertical-align:middle">AI Notes</p>
 <h1 class="main" style="margin:0 0 8px;font-size:24px;line-height:32px;font-weight:700;color:#1c1f25">Your reset code</h1>
 <p class="main" style="margin:0 0 20px;font-size:16px;line-height:24px;color:#1c1f25">Enter it in AI Notes to choose a new password.</p>
 <p class="code main" style="margin:0 0 20px;padding:20px 8px;background:#e1eafd;border-radius:10px;font-size:36px;line-height:44px;font-weight:700;letter-spacing:2px;text-align:center;white-space:nowrap;-webkit-user-select:all;user-select:all;color:#1c1f25">${code.slice(0, 4)}<span style="padding-left:12px">${code.slice(4)}</span></p>

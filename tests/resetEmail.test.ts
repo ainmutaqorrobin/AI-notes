@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { expect, test } from "vitest";
 import { resetEmail } from "../convex/resetEmail";
 
@@ -13,6 +14,9 @@ test("keeps the code out of the subject, which send-jer logs", () => {
   expect(subject).not.toMatch(/\d/);
 });
 
-test("loads nothing and links nowhere", () => {
-  expect(html).not.toMatch(/https?:|<img|<a |url\(/);
+test("has no links, and loads only the logo", () => {
+  expect(html).not.toMatch(/<a |url\(/);
+  const [address, ...others] = html.match(/https?:[^"]+/g)!;
+  expect(others).toEqual([]);
+  expect(existsSync(`public${new URL(address).pathname}`)).toBe(true);
 });
