@@ -1,6 +1,6 @@
 # Plan: AI Notes revamp
 
-Status: approved. Steps 1 and 2 are written on local branches and tested on a temporary local Convex backend with a stand-in for OpenAI. Neither has been tested with real OpenAI calls yet.
+Status: approved. Steps 1 and 2 are written and in review. They were tested on a temporary local Convex backend with a stand-in for OpenAI, and by hand on the development backend with real OpenAI calls.
 
 - Step 1: `revamp/notes-backend`
 - Step 2: `revamp/ai-sdk-upgrade`, which builds on step 1 and must be merged after it
