@@ -22,7 +22,7 @@ function PasswordInput({ className, ...props }: PasswordInputProps) {
       />
       <button
         type="button"
-        className="absolute right-0 top-0 flex h-11 w-11 items-center justify-center rounded-md focus-visible:outline-2 focus-visible:outline-ring"
+        className="absolute right-0 top-0 flex size-9 touch:size-10 items-center justify-center rounded-md focus-visible:outline-2 focus-visible:outline-ring"
         onClick={() => setShowPassword((prev) => !prev)}
         disabled={props.disabled}
       >

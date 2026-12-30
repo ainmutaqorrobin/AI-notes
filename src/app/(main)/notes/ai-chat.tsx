@@ -135,7 +135,7 @@ export function AIChat({
       }}
       className={cn("flex flex-col bg-background outline-none", className)}
     >
-      <header className="flex h-16 shrink-0 items-center gap-1 pr-3 pl-4">
+      <header className="flex h-14 shrink-0 items-center gap-1 pr-3 pl-4">
         <h2 className="min-w-0 flex-1 truncate text-lg font-semibold">
           Ask your notes
         </h2>
@@ -240,7 +240,7 @@ export function AIChat({
           aria-label="Your question"
           placeholder="Ask a question"
           maxLength={1000}
-          className="max-h-40 min-h-11 flex-1 resize-none"
+          className="max-h-40 min-h-9 flex-1 resize-none py-1.5 text-sm leading-normal touch:min-h-10 touch:text-base"
         />
         {isBusy ? (
           <Button
@@ -298,7 +298,7 @@ function EmptyChat({
           <li key={question}>
             <Button
               variant="outline"
-              className="h-auto min-h-11 w-full justify-start py-2 text-left font-normal whitespace-normal"
+              className="h-auto min-h-9 max-w-full justify-start py-1.5 text-left font-normal whitespace-normal touch:h-auto touch:min-h-10"
               onClick={() => onAsk(question)}
             >
               <span className="min-w-0 break-words">{question}</span>

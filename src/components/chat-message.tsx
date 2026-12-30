@@ -60,7 +60,7 @@ function Sources({
             <NoteLink
               noteId={note._id}
               onOpen={onOpenNote}
-              className="block truncate py-1.5 max-md:py-3"
+              className="block truncate py-1.5 touch:py-3"
             >
               {note.title.trim() || "Untitled"}
             </NoteLink>

@@ -65,7 +65,7 @@ export function NoteEditor({
       aria-label={text.title.trim() || "Untitled note"}
       className="flex h-full flex-col outline-none"
     >
-      <div className="flex h-16 shrink-0 items-center gap-1 px-3 md:pl-6">
+      <div className="flex h-14 shrink-0 items-center gap-1 px-3 md:pl-6">
         <Button
           variant="ghost"
           size="icon"

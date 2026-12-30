@@ -323,7 +323,7 @@ function NoOpenNote({
 
   return (
     <div className="flex h-full flex-col">
-      <div className="flex h-16 shrink-0 items-center justify-end px-3">
+      <div className="flex h-14 shrink-0 items-center justify-end px-3">
         {children}
       </div>
       <div className="flex flex-1 flex-col items-center justify-center gap-4 px-6 pb-24 text-center">

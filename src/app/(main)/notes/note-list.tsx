@@ -64,7 +64,7 @@ export function NoteList({
         className
       )}
     >
-      <header className="flex h-16 shrink-0 items-center gap-2 px-4">
+      <header className="flex h-14 shrink-0 items-center gap-2 px-4">
         <Image src={logo} alt="" width={24} height={24} />
         <h1 className="flex-1 text-lg font-semibold">AI Notes</h1>
         <Button
@@ -84,7 +84,7 @@ export function NoteList({
       </header>
 
       <div role="search" className="relative px-4 pb-3">
-        <Search className="pointer-events-none absolute top-3.5 left-7 size-4 text-muted-foreground" />
+        <Search className="pointer-events-none absolute top-2.5 left-7 touch:top-3 size-4 text-muted-foreground" />
         <Input
           ref={searchRef}
           value={query}

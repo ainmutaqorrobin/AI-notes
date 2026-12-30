@@ -5,7 +5,9 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-base font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  // On touch screens, the "after" box makes the area to tap larger than the
+  // button looks.
+  "relative inline-flex shrink-0 items-center justify-center gap-1.5 rounded-md text-sm font-semibold touch:after:absolute touch:after:-inset-0.5 whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
@@ -21,10 +23,10 @@ const buttonVariants = cva(
         link: "text-primary underline underline-offset-4 hover:text-primary-hover",
       },
       size: {
-        default: "h-11 px-4",
-        sm: "h-9 px-3 text-sm",
-        lg: "h-12 px-5",
-        icon: "size-11",
+        default: "h-9 px-3 touch:h-10 touch:px-3.5",
+        sm: "h-8 px-2.5 touch:h-9",
+        lg: "h-10 px-4 touch:h-11",
+        icon: "size-9 touch:size-10",
       },
     },
     defaultVariants: {
