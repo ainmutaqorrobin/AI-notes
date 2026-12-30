@@ -19,6 +19,7 @@ import type * as http from "../http.js";
 import type * as notes from "../notes.js";
 import type * as notesActions from "../notesActions.js";
 import type * as passwordReset from "../passwordReset.js";
+import type * as resetEmail from "../resetEmail.js";
 
 /**
  * A utility for referencing Convex functions in your app's API.
@@ -35,6 +36,7 @@ declare const fullApi: ApiFromModules<{
   notes: typeof notes;
   notesActions: typeof notesActions;
   passwordReset: typeof passwordReset;
+  resetEmail: typeof resetEmail;
 }>;
 export declare const api: FilterApi<
   typeof fullApi,

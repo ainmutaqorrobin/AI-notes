@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { sendEmail } from "../convex/email";
 
-const email = { to: "ana@example.com", subject: "Hello", text: "Hi Ana" };
+const email = { to: "ana@example.com", subject: "Hello", html: "<p>Hi Ana</p>" };
 const queued = () => new Response("{}", { status: 202 });
 const status = (code: number) => () => new Response("", { status: code });
 const noAnswer = () => {

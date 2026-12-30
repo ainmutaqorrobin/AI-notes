@@ -3,7 +3,7 @@ const TIMEOUT = 8 * SECOND;
 /** How long to wait before the second and third try. Someone is watching. */
 const RETRY_WAITS = [1 * SECOND, 3 * SECOND];
 
-type Email = { to: string; subject: string; text: string };
+type Email = { to: string; subject: string; html: string };
 
 /**
  * Sends an email through send-jer. This is the only place that knows about it.
@@ -26,7 +26,7 @@ export async function sendEmail(email: Email) {
 }
 
 /** Returns what went wrong, or null if send-jer took the email. */
-async function trySending({ to, subject, text }: Email, token: string) {
+async function trySending({ to, subject, html }: Email, token: string) {
   let status: number;
   try {
     const response = await fetch(
@@ -34,7 +34,7 @@ async function trySending({ to, subject, text }: Email, token: string) {
       {
         method: "POST",
         headers: { "x-api-key": token, "content-type": "application/json" },
-        body: JSON.stringify({ to, subject, body: text, isHTML: false }),
+        body: JSON.stringify({ to, subject, body: html, isHTML: true }),
         signal: AbortSignal.timeout(TIMEOUT),
       }
     );

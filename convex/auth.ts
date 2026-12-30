@@ -8,6 +8,7 @@ import { convexAuth } from "@convex-dev/auth/server";
 import { internal } from "./_generated/api";
 import { Id } from "./_generated/dataModel";
 import { sendEmail } from "./email";
+import { resetEmail } from "./resetEmail";
 
 const CODE_MINUTES = 15;
 
@@ -20,15 +21,7 @@ const ResetCode = Email({
     return String(random % 100_000_000).padStart(8, "0");
   },
   async sendVerificationRequest({ identifier, token }) {
-    await sendEmail({
-      to: identifier,
-      subject: "Your AI Notes reset code",
-      text: `Your code is ${token.slice(0, 4)} ${token.slice(4)}
-
-Enter it in AI Notes to choose a new password. It works for ${CODE_MINUTES} minutes.
-
-If you did not ask for this, you can ignore this email. Your password has not changed.`,
-    });
+    await sendEmail({ to: identifier, ...resetEmail(token, CODE_MINUTES) });
   },
 });
 

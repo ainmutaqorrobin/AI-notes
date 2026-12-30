@@ -83,17 +83,18 @@ test("other failures are still errors", async () => {
 async function setupReset() {
   vi.stubEnv("SEND_JER_TOKEN", "token");
   vi.spyOn(console, "error").mockImplementation(() => {});
-  const emails: { to: string; text: string; code: string }[] = [];
+  const emails: { to: string; code: string }[] = [];
   const mailer = { isDown: false };
   vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
     expect(url).toBe("https://send-jer.adlee.my/webhook/send-email");
     expect(new Headers(init.headers).get("x-api-key")).toBe("token");
     if (mailer.isDown) return new Response("unauthorized", { status: 401 });
-    const { to, subject, body: text } = JSON.parse(init.body as string);
+    const { to, subject, body, isHTML } = JSON.parse(init.body as string);
     // send-jer keeps the subject in its log, so the code must not be in it.
     expect(subject).not.toMatch(/\d/);
-    const code = text.match(/\d{4} \d{4}/)![0].replace(" ", "");
-    emails.push({ to, text, code });
+    expect(isHTML).toBe(true);
+    const code = body.match(/\d{4} \d{4}/)![0].replace(" ", "");
+    emails.push({ to, code });
     return Response.json({ success: true, logId: "1" }, { status: 202 });
   });
 
