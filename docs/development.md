@@ -39,4 +39,4 @@ Merging to `main` releases the website and the backend together. Vercel builds w
 
 - Add new settings to the live backend before merging.
 - Afterwards, check in Vercel that a **Production** build started and finished, then check the live site.
-- Pull requests get no preview build, so a passing Vercel check on one proves nothing. `ignoreCommand` in [vercel.json](../vercel.json) skips it, because Convex refuses to change the live backend from a preview.
+- Only `main` is deployed. [vercel.json](../vercel.json) turns other branches off, because Convex refuses to change the live backend from a preview.
